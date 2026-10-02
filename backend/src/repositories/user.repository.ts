@@ -1,30 +1,10 @@
 import { db } from '../../prisma/db'
-import type { User } from '../generated/prisma/client';
+import type { Prisma, User } from '../generated/prisma/client';
 
-
-export interface UserInfo {
-    name: string,
-    email: string,
-    password: string
-};
-
-
-const createUser = async (userInfo: UserInfo): Promise<User | null> => {
+const create = async (data: Prisma.UserCreateInput): Promise<User | null> => {
     return await db.user.create({
-        data: {
-            name: userInfo.name,
-            email: userInfo.email,
-            password: userInfo.password
-        }
+        data
     })
-};
-
-const getById = async (id: string): Promise<User | null> => {
-    return await db.user.findFirst({
-        where: {
-            id
-        }
-    });
 };
 
 const getByEmail = async (email: string): Promise<User | null> => {
@@ -36,4 +16,4 @@ const getByEmail = async (email: string): Promise<User | null> => {
 }
 
 
-export { getById, getByEmail, createUser };
+export { getByEmail, create };

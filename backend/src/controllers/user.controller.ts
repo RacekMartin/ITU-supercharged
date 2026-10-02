@@ -1,8 +1,8 @@
 import { type Request, type Response } from "express";
-import { getByEmail, createUser } from "../repositories/user.repository";
+import { getByEmail, create } from "../repositories/user.repository";
 
 
-async function register(req: Request, res: Response): Promise<void> {
+const register = async (req: Request, res: Response): Promise<void> => {
     const email: string = req.body.email;
     const name: string = req.body.name;
     const password: string = req.body.password;
@@ -11,26 +11,24 @@ async function register(req: Request, res: Response): Promise<void> {
 
     if (user) {
         res.status(409).send({
-            success: false,
             message: "User already registered"
         });
         return;
     }
 
-    const createdUser = await createUser({ name, email, password });
+    const createdUser = await create({ name, email, password });
 
     if (!createdUser) {
         res.status(500).send({
-            success: false,
-            message: "Unable to create new User"
+            message: "Unable to create new user"
         });
         return;
     }
 
-    res.status(201).send({ success: true });
-}
+    res.status(201).send();
+};
 
-async function login(req: Request, res: Response): Promise<void> {
+const login = async (req: Request, res: Response): Promise<void> => {
     const email: string = req.body.email;
     const password: string = req.body.password;
 
@@ -38,19 +36,17 @@ async function login(req: Request, res: Response): Promise<void> {
 
     if (!user || user.password !== password) {
         res.status(401).send({
-            success: false,
             message: "Wrong password or email"
         });
         return;
     }
 
     res.status(201).send({
-        success: true,
         data: {
             id: user.id,
             name: user.name
         }
     });
-}
+};
 
 export { register, login };
