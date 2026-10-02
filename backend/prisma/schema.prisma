@@ -69,6 +69,6 @@ model Note {
   id       String @id @default(uuid())
   name     String
   content  String @db.Text
-  notebook Folder @relation(fields: [folderId], references: [id])
+  folder Folder @relation(fields: [folderId], references: [id])
   folderId String
 }
