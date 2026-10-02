@@ -2,12 +2,12 @@
   // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
     // File Layout
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "nodenext",
+    "module": "ESNext",
     "target": "es2022",
     "types": ["node"],
     // For nodejs:
@@ -41,8 +41,9 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-    "moduleResolution": "nodenext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
     "esModuleInterop": true,
   },
-  "include": ["src"]
+  "include": ["src", "prisma/db.ts"]
 }
