@@ -11,3 +11,63 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id       String   @id @default(uuid())
+  email    String
+  password String
+  tasks    Task[]
+  events   Event[]
+  folders  Folder[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  dateStart   DateTime
+  dateEnd     DateTime
+  colorHex    String
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+}
+
+model Category {
+  id             String @id @default(uuid())
+  name           String
+  colorHex       String
+  time_spent_sec Int
+  tasks          Task[]
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  name        String
+  details     String?
+  isImportant Boolean
+  isCompleted Boolean
+  deadline    DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  category    Category? @relation(fields: [categoryId], references: [id])
+  categoryId  String?
+}
+
+model Folder {
+  id       String   @id @default(uuid())
+  name     String
+  user     User     @relation(fields: [userId], references: [id])
+  userId   String 
+  notes    Note[]
+  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id])
+  children Folder[] @relation("FolderHierarchy")
+  parentId String?
+}
+
+model Note {
+  id       String @id @default(uuid())
+  name     String
+  content  String
+  notebook Folder @relation(fields: [folderId], references: [id])
+  folderId String
+}
