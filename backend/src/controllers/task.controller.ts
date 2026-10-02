@@ -1,6 +1,6 @@
 import { type Request, type Response } from "express";
 import * as TaskRepository from "../repositories/task.repository";
-import type { Prisma, Task } from "../generated/prisma/client";
+import { Prisma, type Task } from "../generated/prisma/client";
 
 export const handleCreateTask = async (req: Request, res: Response): Promise<void> => {
     const { name, details, isImportant, isCompleted, deadline, userId, categoryId } = req.body;
@@ -24,6 +24,7 @@ export const handleCreateTask = async (req: Request, res: Response): Promise<voi
         res.status(500).send({
             message: "Unable to create new task."
         });
+        return;
     }
 
     res.status(201).send({
@@ -40,15 +41,19 @@ export const handleDeleteTask = async (req: Request<{ taskId: string }>, res: Re
         await TaskRepository.deleteTask(taskId);
         res.status(204).send();
     } catch (error) {
-        res.status(404).send({
-            message: "Task not found"
-        });
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            res.status(404).send({ message: "Task not found" });
+        } else {
+            res.status(500).send({ message: "Unable to delete task" });
+        }
     }
 };
 
 export const handleUpdateTask = async (req: Request<{ taskId: string }>, res: Response): Promise<void> => {
     const taskId: string = req.params.taskId;
-    const data: TaskRepository.UpdateableTaskData = req.body;
+    const data: Prisma.TaskUpdateInput = req.body;
+
+    data.deadline = req.body.deadline ? new Date(req.body.deadline) : null;
 
     try {
         const task = await TaskRepository.updateTask(taskId, data);
@@ -58,9 +63,11 @@ export const handleUpdateTask = async (req: Request<{ taskId: string }>, res: Re
             }
         });
     } catch (error) {
-        res.status(404).send({
-            message: "Task not found"
-        });
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            res.status(404).send({ message: "Task not found" });
+        } else {
+            res.status(500).send({ message: "Unable to update task" });
+        }
     }
 }
 
