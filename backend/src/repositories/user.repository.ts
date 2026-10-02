@@ -1,7 +1,7 @@
 import { db } from '../../prisma/db'
 import type { Prisma, User } from '../generated/prisma/client';
 
-const create = async (data: Prisma.UserCreateInput): Promise<User | null> => {
+const create = async (data: Prisma.UserCreateInput): Promise<User> => {
     return await db.user.create({
         data
     })

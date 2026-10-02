@@ -1,7 +1,7 @@
 import { db } from "../../prisma/db";
 import type { Prisma, Task } from "../generated/prisma/client";
 
-export const createTask = async (data: Prisma.TaskCreateInput): Promise<Task | null> => {
+export const createTask = async (data: Prisma.TaskCreateInput): Promise<Task> => {
     return db.task.create({
         data
     });

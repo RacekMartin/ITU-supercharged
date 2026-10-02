@@ -18,20 +18,18 @@ export const handleCreateTask = async (req: Request, res: Response): Promise<voi
         taskData.category = { connect: { id: categoryId } };
     }
 
-    const createdTask = await TaskRepository.createTask(taskData);
-
-    if (!createdTask) {
+    try {
+        const createdTask = await TaskRepository.createTask(taskData);
+        res.status(201).send({
+            data: {
+                task: createdTask
+            }
+        });
+    } catch (error) {
         res.status(500).send({
             message: "Unable to create new task."
         });
-        return;
     }
-
-    res.status(201).send({
-        data: {
-            task: createdTask
-        }
-    });
 };
 
 export const handleDeleteTask = async (req: Request<{ taskId: string }>, res: Response): Promise<void> => {

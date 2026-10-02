@@ -16,16 +16,21 @@ const register = async (req: Request, res: Response): Promise<void> => {
         return;
     }
 
-    const createdUser = await create({ name, email, password });
-
-    if (!createdUser) {
+    try {
+        const createdUser = await create({ name, email, password });
+        res.status(201).send({
+            data: {
+                user: {
+                    name: createdUser.name,
+                    email: createdUser.email
+                }
+            }
+        });
+    } catch (error) {
         res.status(500).send({
             message: "Unable to create new user"
         });
-        return;
     }
-
-    res.status(201).send();
 };
 
 const login = async (req: Request, res: Response): Promise<void> => {
