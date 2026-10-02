@@ -54,10 +54,10 @@ export const handleUpdateTask = async (req: Request<{ taskId: string }>, res: Re
     data.deadline = req.body.deadline ? new Date(req.body.deadline) : null;
 
     try {
-        const task = await TaskRepository.updateTask(taskId, data);
+        const updatedTask = await TaskRepository.updateTask(taskId, data);
         res.status(200).send({
             data: {
-                task
+                task: updatedTask
             }
         });
     } catch (error) {
