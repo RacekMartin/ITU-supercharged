@@ -49,9 +49,12 @@ export const handleDeleteTask = async (req: Request<{ taskId: string }>, res: Re
 
 export const handleUpdateTask = async (req: Request<{ taskId: string }>, res: Response): Promise<void> => {
     const taskId: string = req.params.taskId;
-    const data: Prisma.TaskUpdateInput = req.body;
+    const data: Prisma.TaskUpdateInput = { ...req.body};
 
-    data.deadline = req.body.deadline ? new Date(req.body.deadline) : null;
+    // Change deadline only when specified in request
+    if("deadline" in req.body) {
+        data.deadline = req.body.deadline ? new Date(req.body.deadline) : null;
+    }
 
     try {
         const updatedTask = await TaskRepository.updateTask(taskId, data);

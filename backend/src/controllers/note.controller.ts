@@ -27,7 +27,7 @@ export const handleCreateNote = async (req: Request, res: Response): Promise<voi
 };
 
 export const handleGetUsersNote = async (req: Request<{ noteId: string }>, res: Response): Promise<void> => {
-    const note = NoteRepository.getNote(req.params.noteId)
+    const note = await NoteRepository.getNote(req.params.noteId)
 
     if (!note) {
         res.status(404).send({
@@ -62,7 +62,7 @@ export const handleUpdateNote = async (req: Request<{ noteId: string }>, res: Re
 
     try {
         const updatedNote = await NoteRepository.updateNote(noteId, data);
-        res.send(200).send({
+        res.status(200).send({
             data: {
                 note: updatedNote
             }

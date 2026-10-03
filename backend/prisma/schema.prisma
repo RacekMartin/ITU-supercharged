@@ -13,62 +13,76 @@ datasource db {
 }
 
 model User {
-  id       String   @id @default(uuid())
-  name     String
-  email    String   @unique
-  password String
-  tasks    Task[]
-  events   Event[]
-  folders  Folder[]
+  id         String   @id @default(uuid())
+  name       String   @map("nickname") @db.VarChar(50)
+  email      String   @unique @db.VarChar(255)
+  password   String   @db.VarChar(255)
+ 
+  tasks      Task[]
+  events     Event[]
+  notebooks  Notebook[]
+  categories Category[]
 }
 
 model Event {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  dateStart   DateTime
-  dateEnd     DateTime
-  colorHex    String
-  user        User     @relation(fields: [userId], references: [id])
+  id          String    @id @default(uuid())
+  name        String    @db.VarChar(255)
+  description String?   @db.VarChar(500)
+  dateStart   DateTime? @db.Timestamptz(6)
+  dateEnd     DateTime? @db.Timestamptz(6)
+  colorHex    String?   @db.VarChar(7)
+
   userId      String
+  user        User      @relation(fields: [userId], references: [id])
 }
 
 model Category {
-  id             String @id @default(uuid())
-  name           String
-  colorHex       String
-  time_spent_sec Int
+  id             String  @id @default(uuid())
+  name           String  @db.VarChar(50)
+  colorHex       String? @db.VarChar(7)
+  timeSpentSec   Int     @default(0)
+
+
+  userId         String
+  user           User    @relation(fields: [userId], references: [id])
   tasks          Task[]
 }
 
 model Task {
   id          String    @id @default(uuid())
-  name        String
-  details     String?
-  isImportant Boolean
-  isCompleted Boolean
-  deadline    DateTime?
-  user        User      @relation(fields: [userId], references: [id])
+  name        String    @db.VarChar(255)
+  description String?   @db.VarChar(500)
+  isImportant Boolean   @default(false)
+  isCompleted Boolean   @default(false)
+  deadline    DateTime? @db.Timestamptz(6)
+
   userId      String
-  category    Category? @relation(fields: [categoryId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
   categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
 }
 
-model Folder {
-  id       String   @id @default(uuid())
-  name     String
-  user     User     @relation(fields: [userId], references: [id])
-  userId   String
-  notes    Note[]
-  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id])
-  children Folder[] @relation("FolderHierarchy")
-  parentId String?
+model Notebook {
+  id         String   @id @default(uuid())
+  name       String   @db.VarChar(50)
+  colorHex   String?  @db.VarChar(7)
+  deleteTime DateTime @db.Timestamptz(6)
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+
+  notes      Note[]
 }
 
 model Note {
   id       String @id @default(uuid())
-  name     String
-  content  String @db.Text
-  folder Folder @relation(fields: [folderId], references: [id])
-  folderId String
+  name     String @db.VarChar(255)
+  content  String @default("") @db.Text
+
+  notebookId String
+  notebook Notebook @relation(fields: [notebookId], references: [id])
+
+  parentId       String?
+  parentNote     Note?      @relation("NotePageLikeHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  childrenNotes  Note[] @relation("NotePageLikeHierarchy")
 }
