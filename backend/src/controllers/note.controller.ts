@@ -4,12 +4,12 @@ import * as NoteRepository from "../repositories/note.repository"
 
 
 export const handleCreateNote = async (req: Request, res: Response): Promise<void> => {
-    const { name, content, folderId } = req.body;
+    const { name, content, notebookId } = req.body;
 
     const data: Prisma.NoteCreateInput = {
         name,
         content,
-        folder: { connect: { id: folderId } }
+        notebook: { connect: { id: notebookId } }
     };
 
     try {

@@ -3,11 +3,11 @@ import * as TaskRepository from "../repositories/task.repository";
 import { Prisma, type Task } from "../generated/prisma/client";
 
 export const handleCreateTask = async (req: Request, res: Response): Promise<void> => {
-    const { name, details, isImportant, isCompleted, deadline, userId, categoryId } = req.body;
+    const { name, description, isImportant, isCompleted, deadline, userId, categoryId } = req.body;
 
     const taskData: Prisma.TaskCreateInput = {
         name,
-        details,
+        description,
         isImportant,
         isCompleted,
         deadline: deadline ? new Date(deadline) : null,
