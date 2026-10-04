@@ -31,15 +31,21 @@ DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/itu_project?schema=publi
 
 Replace `USER` and `PASSWORD` with your PostgreSQL credentials. Keep `.env` local; it is ignored by Git.
 
-Prisma 7 reads the connection URL from `backend/prisma7.config.ts`. After adding models to `backend/prisma/schema.prisma`, generate the client and create the initial migration:
+Prisma 7 reads the connection URL from `backend/prisma7.config.ts`. The repository already contains the initial migration, so do **not** create another migration named `init` after cloning the project. Generate the client and apply all existing migrations to your local database:
 
 ```bash
 cd backend
 npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate dev
 ```
 
-For later schema changes, use a descriptive migration name instead of `init`.
+Only create a new migration when you change `backend/prisma/schema.prisma`. Use a descriptive name that explains the change:
+
+```bash
+npx prisma migrate dev --name add-task-priority
+```
+
+The migration is created in `backend/prisma/migrations/` and must be committed together with the schema change. Other developers should run `npx prisma migrate dev` to apply it.
 
 ## Run locally
 
@@ -57,4 +63,4 @@ cd backend
 npm run dev
 ```
 
-The frontend is served by Vite (typically at `http://localhost:5173`). The backend start script expects `backend/src/index.ts`; that file and the initial Prisma models have not been added yet, so the backend and migrations will work after those are implemented.
+The frontend is served by Vite (typically at `http://localhost:5173`). The backend start script expects `backend/src/server.ts`.
