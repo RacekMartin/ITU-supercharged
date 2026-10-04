@@ -59,14 +59,14 @@ model Task {
   userId      String
   user        User      @relation(fields: [userId], references: [id])
   categoryId  String?
-  category    Category? @relation(fields: [categoryId], references: [id])
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 }
 
 model Notebook {
   id         String   @id @default(uuid())
   name       String   @db.VarChar(50)
   colorHex   String?  @db.VarChar(7)
-  deleteTime DateTime @db.Timestamptz(6)
+  deleteTime DateTime? @db.Timestamptz(6)
 
   userId     String
   user       User     @relation(fields: [userId], references: [id])
