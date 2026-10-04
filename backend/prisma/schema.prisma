@@ -28,7 +28,7 @@ model Event {
   id          String    @id @default(uuid())
   name        String    @db.VarChar(255)
   description String?   @db.VarChar(500)
-  dateStart   DateTime? @db.Timestamptz(6)
+  dateStart   DateTime  @db.Timestamptz(6)
   dateEnd     DateTime? @db.Timestamptz(6)
   colorHex    String?   @db.VarChar(7)
 

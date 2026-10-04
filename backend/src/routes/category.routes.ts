@@ -1,3 +1,5 @@
+// Martin Raček, xracekm00
+
 import { Router } from "express";
 import * as CategoryController from "../controllers/category.controller";
 

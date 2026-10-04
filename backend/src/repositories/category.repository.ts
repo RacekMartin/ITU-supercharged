@@ -1,3 +1,5 @@
+// Martin Raček, xracekm00
+
 import { db } from "../../prisma/db";
 import type { Category, Prisma } from "../generated/prisma/client";
 

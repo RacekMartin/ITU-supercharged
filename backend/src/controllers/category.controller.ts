@@ -1,7 +1,8 @@
+// Martin Raček, xracekm00
+
 import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client";
-import * as CategoryRepostitory from "../repositories/category.repository";
-import { createHash } from "node:crypto";
+import * as CategoryRepository from "../repositories/category.repository";
 
 function isNotFoundError(error: unknown): boolean {
     return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025";
@@ -11,7 +12,7 @@ export const handleCreateCategory = async (req: Request, res: Response): Promise
     const { name, colorHex, userId } = req.body;
 
     if (!name || !userId) {
-        res.status(400).send({ message: "Fields name and userId are requiered" });
+        res.status(400).send({ message: "Fields name and userId are requered" });
         return;
     }
 
@@ -22,7 +23,7 @@ export const handleCreateCategory = async (req: Request, res: Response): Promise
     }
 
     try {
-        const category = await CategoryRepostitory.createCategory(data);
+        const category = await CategoryRepository.createCategory(data);
         res.status(201).send({ data: { category } });
     } catch (error) {
         res.status(500).send({ message: "Unable to create category" });
@@ -31,7 +32,7 @@ export const handleCreateCategory = async (req: Request, res: Response): Promise
 
 export const handleGetUsersCategories = async (req: Request<{ userId: string }>, res: Response): Promise<void> => {
     try {
-        const categories = await CategoryRepostitory.getAllUsersCategories(req.params.userId);
+        const categories = await CategoryRepository.getAllUsersCategories(req.params.userId);
         res.status(200).send({ data: { categories } });
     } catch (error) {
         res.status(500).send({ message: "Unable to load categories" });
@@ -45,8 +46,13 @@ export const handleUpdateCategory = async (req: Request<{ categoryId: string}>, 
         colorHex: colorHex
     }
 
+    if ("name" in req.body && !name) {
+        res.status(400).send({ message: "Field name cannot be left empty when modifying category"});
+        return;
+    }
+
     try {
-        const category = await CategoryRepostitory.updateCategory(req.params.categoryId, data);
+        const category = await CategoryRepository.updateCategory(req.params.categoryId, data);
         res.status(200).send({ data: { category } });
     } catch (error) {
         if (isNotFoundError(error)) {
@@ -59,7 +65,7 @@ export const handleUpdateCategory = async (req: Request<{ categoryId: string}>, 
 
 export const handleDeleteCategory = async (req: Request<{ categoryId: string }>, res: Response): Promise<void> => {
     try {
-        await CategoryRepostitory.deleteCategory(req.params.categoryId);
+        await CategoryRepository.deleteCategory(req.params.categoryId);
         res.status(204).send();
     } catch (error) {
         if(isNotFoundError(error)){
@@ -79,7 +85,7 @@ export const handleAddTimeSpent = async (req: Request<{categoryId: string}>, res
     }
 
     try {
-        const category = await CategoryRepostitory.addTimeSpent(req.params.categoryId, seconds);
+        const category = await CategoryRepository.addTimeSpent(req.params.categoryId, seconds);
         res.status(200).send({ data: { category } });
     } catch (error) {
         if(isNotFoundError(error)){
