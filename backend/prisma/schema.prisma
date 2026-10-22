@@ -13,11 +13,11 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(uuid())
-  name       String   @map("nickname") @db.VarChar(50)
-  email      String   @unique @db.VarChar(255)
-  password   String   @db.VarChar(255)
- 
+  id       String @id @default(uuid())
+  name     String @map("nickname") @db.VarChar(50)
+  email    String @unique @db.VarChar(255)
+  password String @db.VarChar(255)
+
   tasks      Task[]
   events     Event[]
   notebooks  Notebook[]
@@ -32,20 +32,19 @@ model Event {
   dateEnd     DateTime? @db.Timestamptz(6)
   colorHex    String?   @db.VarChar(7)
 
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model Category {
-  id             String  @id @default(uuid())
-  name           String  @db.VarChar(50)
-  colorHex       String? @db.VarChar(7)
-  timeSpentSec   Int     @default(0)
+  id           String  @id @default(uuid())
+  name         String  @db.VarChar(50)
+  colorHex     String? @db.VarChar(7)
+  timeSpentSec Int     @default(0)
 
-
-  userId         String
-  user           User    @relation(fields: [userId], references: [id])
-  tasks          Task[]
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  tasks  Task[]
 }
 
 model Task {
@@ -56,33 +55,33 @@ model Task {
   isCompleted Boolean   @default(false)
   deadline    DateTime? @db.Timestamptz(6)
 
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
-  categoryId  String?
-  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 }
 
 model Notebook {
-  id         String   @id @default(uuid())
-  name       String   @db.VarChar(50)
-  colorHex   String?  @db.VarChar(7)
+  id         String    @id @default(uuid())
+  name       String    @db.VarChar(50)
+  colorHex   String?   @db.VarChar(7)
   deleteTime DateTime? @db.Timestamptz(6)
 
-  userId     String
-  user       User     @relation(fields: [userId], references: [id])
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 
-  notes      Note[]
+  notes Note[]
 }
 
 model Note {
-  id       String @id @default(uuid())
-  name     String @db.VarChar(255)
-  content  String @default("") @db.Text
+  id      String @id @default(uuid())
+  name    String @db.VarChar(255)
+  content String @default("") @db.Text
 
   notebookId String
-  notebook Notebook @relation(fields: [notebookId], references: [id])
+  notebook   Notebook @relation(fields: [notebookId], references: [id])
 
-  parentId       String?
-  parentNote     Note?      @relation("NotePageLikeHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
-  childrenNotes  Note[] @relation("NotePageLikeHierarchy")
+  parentId      String?
+  parentNote    Note?   @relation("NotePageLikeHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  childrenNotes Note[]  @relation("NotePageLikeHierarchy")
 }
