@@ -7,12 +7,14 @@
     flex-direction: column;
     align-items: left;
     justify-content: center;
-    width: 25vw;
-    height: 60vh;
+    width: clamp(500px, 40vw, 600px);
+    min-height: 100vh;
+    box-sizing: border-box;
     padding: 50px;
     background-color: var(--form-bg-color-opaque);
     border: 3px solid var(--accent-color);
-    border-radius: 16px;
+    border-top-right-radius: 30px;
+    border-bottom-right-radius: 30px;
 }
 
 .login-register-wrapper * {
@@ -33,7 +35,7 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: left;
     justify-content: center;
     gap: 1rem;
     margin: 2rem 0rem;
@@ -74,8 +76,7 @@
 }
 
 .auth-form button:hover {
-    background-color: var(--accent-color);
-    transform: scale(1.075);
+    transform: scale(1.02);
     border: 2px solid var(--main-bg-color);
 }
 
@@ -83,12 +84,11 @@
     text-decoration: none;
     line-height: 1.5rem;
     color: var(--main-font-color);
-    text-align: center;
+    text-align: left;
     transition: var(--default-transition-time);
 }
 
 .link:hover {
-    transform: scale(1.05);
     text-shadow: 0px 0px 1px var(--main-font-color);
 }
 

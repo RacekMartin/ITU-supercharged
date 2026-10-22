@@ -1,7 +1,29 @@
 import '../css/AuthenticationPages.css';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import userApi from "../services/userApi";
+import type { SubmitEvent } from 'react';
 
 export default function RegisterPage() {
+    const navigate = useNavigate();
+
+    async function handleSumbit(event: SubmitEvent) {
+        event.preventDefault();
+
+        const formData = new FormData(event.target);
+
+        try {
+            await userApi.handleRegister({
+                name: String(formData.get("name-input") ?? ""),
+                email: String(formData.get("email-input") ?? ""),
+                password: String(formData.get("password-input") ?? ""),
+            });
+
+            navigate('/notes');
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
     return (
         <div className="login-register-wrapper">
             <h2 className='auth-page-heading'>
@@ -10,7 +32,7 @@ export default function RegisterPage() {
             <p className='message'>
                 Register your account to start
             </p>
-            <form action="/login" method="post" className='auth-form'>
+            <form onSubmit={handleSumbit} className='auth-form'>
                 <input name="name-input" placeholder="Full Name"></input>
                 <input name="email-input" placeholder="Email"></input>
                 <input name="password-input" type="password" placeholder="Password"></input>
