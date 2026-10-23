@@ -1,20 +1,9 @@
-import type { UserModel } from "../models/userModel";
-
-type RegistrationData = {
-    name: string
-    email: string
-    password: string
-};
-
-type LoginData = {
-    email: string
-    password: string
-}
+import type { RegistrationData, LoginData } from "../types/authTypes";
 
 const baseUrl: string = 'http://localhost:3000/user';
 
 
-async function handleRegister(data: RegistrationData) {
+async function sendRegisterRequest(data: RegistrationData) {
     const response = await fetch(`${baseUrl}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -31,7 +20,7 @@ async function handleRegister(data: RegistrationData) {
 }
 
 
-async function handleLogin(data: LoginData) {
+async function sendLoginRequest(data: LoginData) {
     const response = await fetch(`${baseUrl}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -48,4 +37,4 @@ async function handleLogin(data: LoginData) {
 }
 
 
-export default { handleRegister, handleLogin };
+export default { sendLoginRequest, sendRegisterRequest };
