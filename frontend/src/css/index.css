@@ -1,14 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=K2D:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 
 :root {
     --main-bg-color: #182B30;
+    --secondary-bg-color: rgba(22, 67, 70, 0.6);
     --accent-color: #164346;
     --main-font-color: white;
     --secondary-font-color: #182B30;
     --bg-decoration-color: #7B241E;
     --outline-decoration-color: #9E291E;
     --default-font-size: 16px;
-    --default-font-family: 'K2D', sans-serif;
+    --default-font-family: 'Inter', sans-serif;
 
     --default-transition-time: 0.3s;
 }

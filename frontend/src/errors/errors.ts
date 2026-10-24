@@ -1,4 +1,4 @@
-export class UserApiError extends Error {
+export class ApiError extends Error {
     readonly statusCode: number;
 
     constructor(message: string, statusCode: number) {

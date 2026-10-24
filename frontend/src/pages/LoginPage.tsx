@@ -1,32 +1,28 @@
 import '../css/AuthenticationPages.css';
 import AuthPageLogo from '../components/ AuthPageLogo';
+import ErrorPopup from '../components/ErrorPopup';
 import { Link, useNavigate } from "react-router-dom";
-import * as UserAuthViewModel from '../viewmodels/userAuthViewModel';
-import { useState, type SubmitEvent } from 'react';
+import { useUserAuthViewModel } from '../viewmodels/useUserAuthViewModel';
+import { type SubmitEvent } from 'react';
 
 
 export default function LoginPage() {
     const navigate = useNavigate();
+    const viewModel = useUserAuthViewModel();
 
     async function handleSumbit(event: SubmitEvent) {
         event.preventDefault();
 
         const formData = new FormData(event.target);
 
-        const email: string = String(formData.get('email-input'));
-        const password: string = String(formData.get('password-input'));
+        await viewModel.login({
+            email: String(formData.get("email-input") ?? "").trim(),
+            password: String(formData.get("password-input") ?? ""),
+        });
 
-        try {
-            await UserAuthViewModel.login({
-                email: String(formData.get("email-input") ?? ""),
-                password: String(formData.get("password-input") ?? ""),
-            });
-
+        if (!viewModel.errorOccured) {
             navigate('/notes');
-        } catch (error) {
-            console.error(error);
         }
-
     }
 
     return (
@@ -38,7 +34,7 @@ export default function LoginPage() {
                 <p className='message'>
                     Welcome Back!
                 </p>
-                <form onSubmit={handleSumbit} className='auth-form'>
+                <form onSubmit={handleSumbit} className='auth-form' method='post'>
                     <input id='email-input' name="email-input" placeholder="Email"></input>
                     <input id='password-input' name="password-input" type="password" placeholder="Password"></input>
                     <button type="submit">Login</button>
@@ -46,6 +42,9 @@ export default function LoginPage() {
                 <Link className="link" to="/register">Dont have an account? Visit here for registration.</Link>
             </div>
             <AuthPageLogo />
+
+            {viewModel.errorOccured && 
+            <ErrorPopup errorMsg={`${viewModel.errorMessage}`} />}
         </div>
 
     );
