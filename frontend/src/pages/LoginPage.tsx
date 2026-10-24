@@ -15,12 +15,12 @@ export default function LoginPage() {
 
         const formData = new FormData(event.target);
 
-        await viewModel.login({
+        const loginSuccess = await viewModel.login({
             email: String(formData.get("email-input") ?? "").trim(),
             password: String(formData.get("password-input") ?? ""),
         });
 
-        if (!viewModel.errorOccured) {
+        if (loginSuccess) {
             navigate('/notes');
         }
     }
@@ -43,7 +43,7 @@ export default function LoginPage() {
             </div>
             <AuthPageLogo />
 
-            {viewModel.errorOccured && 
+            {viewModel.displayError && 
             <ErrorPopup errorMsg={`${viewModel.errorMessage}`} />}
         </div>
 

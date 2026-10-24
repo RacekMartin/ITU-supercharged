@@ -51,7 +51,41 @@ export function useUserAuthViewModel() {
     };
 
     const login = async (data: LoginData) => {
-        await userApi.sendLoginRequest(data);
+        if (data.email === '' || data.password === '') {
+            setDisplayError(true);
+            setErrorMessage('Email and password need to be filled out.');
+            setMissingFields({
+                name: false,
+                email: data.email === '',
+                password: data.password === ''
+            });
+
+            return false;
+        }
+
+        try {
+            await userApi.sendLoginRequest(data);
+            return true;
+        } catch (error) {
+            setDisplayError(true);
+            if (error instanceof ApiError) {
+                switch (error.statusCode) {
+                    case 500:
+                        setErrorMessage('Sorry, there was an error on our server.');
+                        break;
+                    case 401:
+                        setErrorMessage('The email or password is incorrect. Please try again.');
+                        break;
+                    default:
+                        setErrorMessage('Unable to log in. Please try again.');
+                        break;
+                }
+            } else {
+                setErrorMessage('Unable to log in. Please try again.');
+            }
+
+            return false;
+        }
     };
 
     return {
