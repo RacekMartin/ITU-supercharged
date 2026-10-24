@@ -2,7 +2,7 @@
 // css
 import '../css/AuthenticationPages.css';
 // components
-import AuthPageLogo from '../components/ AuthPageLogo';
+import AuthPageLogo from '../components/AuthPageLogo';
 import ErrorPopup from '../components/ErrorPopup';
 // other
 import { Link, useNavigate } from "react-router-dom";

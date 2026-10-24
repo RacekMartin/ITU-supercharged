@@ -1,5 +1,5 @@
 import '../css/AuthenticationPages.css';
-import AuthPageLogo from '../components/ AuthPageLogo';
+import AuthPageLogo from '../components/AuthPageLogo';
 import ErrorPopup from '../components/ErrorPopup';
 import { Link, useNavigate } from "react-router-dom";
 import { useUserAuthViewModel } from '../viewmodels/useUserAuthViewModel';
