@@ -147,12 +147,11 @@
 }
 
 .category-row{
-    margin: 26px;
+    margin: 10px 10px 5px 10px;
     width: 80px;
     height: 80px;
     border: none;
     border-radius: 12px;
-    background-color: var(--main-bg-color);
     cursor: pointer;
     transition: var(--default-transition-time);
 }
@@ -162,6 +161,7 @@
 }
 
 .category-add{
+    font-size: 1.5rem;
     background-color: transparent;
     border: 2px dashed var(--main-font-color);
 }

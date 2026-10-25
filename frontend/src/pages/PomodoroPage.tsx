@@ -8,7 +8,13 @@ export default function PomodoroPage() {
 
     const categories = [{id: "1", name: "ISA", colorHex: "#7A3EF0"},
                         {id: "2", name: "IIS", colorHex: "#E85D75"},
-                        {id: "3", name: "ITU", colorHex: "#38BFA7"}
+                        {id: "3", name: "ITU", colorHex: "#38BFA7"},
+                        {id: "4", name: "IMS", colorHex: "#131429"},
+                        {id: "5", name: "IMP", colorHex: "#c1a506"},
+                        {id: "6", name: "", colorHex: "#182B30"},
+                        {id: "7", name: "", colorHex: "#182B30"},
+                        {id: "8", name: "", colorHex: "#182B30"},
+                        {id: "9", name: "", colorHex: "#182B30"}
     ]
 
     return (
@@ -121,9 +127,11 @@ export default function PomodoroPage() {
                         marginBottom: '1rem'
                         }}>Categories</h3>
                     <input type="text" className='category-search' placeholder='Srarch category'/>
-                    <div className='catefory-list'>
-                        {categories.map(cat => (
-                            <button key={cat.id} className='category-row'>{cat.name}</button>
+                    <div className='category-list'>
+                        {categories.map(category => (
+                            <button key={category.id} className='category-row' style={{
+                                backgroundColor: category.colorHex
+                            }}>{category.name}</button>
                         ))}
                         <button className='category-row category-add'>+</button>
                     </div>
