@@ -53,6 +53,30 @@
     border: 3px solid var(--accent-color);
     border-radius: 16px;
     overflow-wrap: anywhere;
+    line-height: 1.6;
+    color: #333;
+}
+
+.markdown-preview h1,
+.markdown-preview h2 {
+    margin-bottom: 0.5rem;
+}
+
+.markdown-preview ul {
+    margin-left: 0.75rem;
+}
+
+.markdown-preview p {
+    margin: 0 0 1rem;
+}
+
+.markdown-preview code {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.15rem 0.3rem;
+    border-radius: 4px;
+    background-color: var(--accent-color);
+    min-width: 100%;
 }
 
 .text-area-wrapper textarea:focus {
