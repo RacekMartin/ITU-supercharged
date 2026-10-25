@@ -1,0 +1,70 @@
+/* notes nav layout and basic font styling*/
+.notes-nav-wrapper {
+    border-right: 3px solid var(--accent-color);
+    padding: 2rem;
+}
+
+.notes-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+h2 {
+    font-size: 1.75rem;
+}
+
+h3 {
+    font-size: 1.25rem;
+}
+
+/* nav header */
+.nav-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.back-button {
+    padding: 0.25rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    height: fit-content;
+    background-color: var(--secondary-bg-color);
+    border: 2px solid var(--accent-color);
+    border-radius: 8px;
+    transition: var(--default-transition-time);
+}
+
+.back-button:hover {
+    cursor: pointer;
+    background-color: var(--accent-color);
+    box-shadow: 0px 0px 10px var(--accent-color);
+}
+
+.back-button img {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+/* nav item styling */
+
+.notes-nav-item {
+    text-align: center;
+    min-width: 10rem;
+    width: min-content;
+    padding: 0.75rem;
+    border: 3px solid var(--accent-color);
+    border-radius: 16px;
+    background-color: var(--secondary-bg-color);
+    transition: var(--default-transition-time);
+}
+
+.notes-nav-item:hover {
+    cursor: pointer;
+    background-color: var(--accent-color);
+    box-shadow: 0px 0px 10px var(--accent-color);
+}

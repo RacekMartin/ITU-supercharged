@@ -2,7 +2,7 @@
 
 .nav-wrapper {
     width: clamp(5rem, 5%, 8rem);
-    height: 100vh;
+    height: 100%;
     background-color: var(--secondary-bg-color);
     transition: var(--default-transition-time);
     border-top-right-radius: 20px;
