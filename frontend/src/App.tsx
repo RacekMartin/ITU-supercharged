@@ -1,9 +1,8 @@
 import './App.css'
+import { TaskDashboard } from './ToDoListView'
 
 function App() {
-  return (
-    <></>
-  )
+  return <TaskDashboard />
 }
 
 export default App

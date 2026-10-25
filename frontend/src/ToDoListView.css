@@ -1,0 +1,137 @@
+/* Updated Grid Layout Container */
+.todo-page {
+  display: grid;
+  grid-template-columns: 200px 1fr 300px;
+  min-height: 100vh;
+  background-color: #182B30;
+  color: #f8fafc;
+  margin: 0;
+}
+
+/* New Column Layouts */
+.sidebar-column {
+  border-right: 2px solid #164346;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-list-column {
+  border-right: 2px solid #164346;
+  padding: 1.5rem;
+}
+
+.task-detail-column {
+  padding: 1.5rem;
+}
+
+/* Original Component Styles */
+.todo-page h1 {
+  color: #243b53;
+}
+
+.primary-button {
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #182B30;
+  color: white;
+  cursor: pointer;
+}
+
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.completed {
+  color: #777;
+  text-decoration: line-through;
+}
+/* Sidebar Components */
+.category-button {
+  padding: 0.75rem 1rem;
+  border: 1px solid #c2410c;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #f8fafc;
+  text-align: left;
+}
+
+/* Task List Components */
+.task-list-title {
+  margin-top: 0;
+}
+
+.task-card {
+  border: 1px solid #c2410c;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  color: #f8fafc;
+}
+
+/* Task Detail Components */
+.task-detail-content {
+  background-color: #182B30;
+  color: #f8fafc;
+}
+
+.task-detail-date {
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+  color: #cbd5e1;
+}
+
+.task-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.task-detail-checkbox {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.task-detail-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.task-detail-desc {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.task-detail-empty {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  font-style: italic;
+  margin: 0;
+}
+
+.task-date {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.task-date-overdue {
+  font-size: 0.9rem;
+  color: #ef4444;
+  font-weight: bold;
+}
