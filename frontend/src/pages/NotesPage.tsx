@@ -1,10 +1,10 @@
-
+import Navigation from "../components/Navigation";
 
 
 export default function NotesPage() {
     return (
         <>
-        <p>NOTES PAGE</p>
+            <Navigation />
         </>
     );
 }

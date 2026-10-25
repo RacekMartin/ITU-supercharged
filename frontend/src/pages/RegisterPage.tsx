@@ -1,27 +1,31 @@
+
+// css
 import '../css/AuthenticationPages.css';
-import AuthPageLogo from '../components/ AuthPageLogo';
+// components
+import AuthPageLogo from '../components/AuthPageLogo';
+import ErrorPopup from '../components/ErrorPopup';
+// other
 import { Link, useNavigate } from "react-router-dom";
-import * as UserAuthViewModel from '../viewmodels/userAuthViewModel';
+import { useUserAuthViewModel } from '../viewmodels/useUserAuthViewModel';
 import type { SubmitEvent } from 'react';
 
 export default function RegisterPage() {
     const navigate = useNavigate();
+    const viewModel = useUserAuthViewModel();
 
-    async function handleSumbit(event: SubmitEvent) {
+    const handleSumbit = async (event: SubmitEvent) => {
         event.preventDefault();
 
         const formData = new FormData(event.target);
 
-        try {
-            await UserAuthViewModel.register({
-                name: String(formData.get("name-input") ?? ""),
-                email: String(formData.get("email-input") ?? ""),
-                password: String(formData.get("password-input") ?? ""),
-            });
+        const registerSuccess = await viewModel.register({
+            name: String(formData.get("name-input") ?? "").trim(),
+            email: String(formData.get("email-input") ?? "").trim(),
+            password: String(formData.get("password-input") ?? ""),
+        });
 
+        if (registerSuccess) {
             navigate('/notes');
-        } catch (error) {
-            console.error(error)
         }
     }
 
@@ -34,7 +38,7 @@ export default function RegisterPage() {
                 <p className='message'>
                     Register your account to start
                 </p>
-                <form onSubmit={handleSumbit} className='auth-form'>
+                <form onSubmit={handleSumbit} className='auth-form' method='post'>
                     <input name="name-input" placeholder="Full Name"></input>
                     <input name="email-input" placeholder="Email"></input>
                     <input name="password-input" type="password" placeholder="Password"></input>
@@ -43,6 +47,9 @@ export default function RegisterPage() {
                 <Link className="link" to="/login">Already have an account? Visit here for login.</Link>
             </div>
             <AuthPageLogo />
+
+            {viewModel.displayError &&
+                <ErrorPopup errorMsg={`${viewModel.errorMessage}`} />}
         </div>
     );
 }
