@@ -35,7 +35,7 @@ export const handleGetAllUsersActiveNotebooks = async(req: Request<{userId: stri
         const notebooks = await NotebookRepository.getAllUsersActiveNotebooks(req.params.userId);
         res.status(200).send({ data: { notebooks } });
     } catch (error) {
-        res.status(500).send({ message: "Unable to load notebooks" });
+        res.status(500).send({ data: "Unable to load notebooks" });
     }
 }
 

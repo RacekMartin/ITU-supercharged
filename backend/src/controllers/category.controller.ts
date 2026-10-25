@@ -12,7 +12,7 @@ export const handleCreateCategory = async (req: Request, res: Response): Promise
     const { name, colorHex, userId } = req.body;
 
     if (!name || !userId) {
-        res.status(400).send({ message: "Fields name and userId are requered" });
+        res.status(400).send({ message: "Fields name and userId are requiered" });
         return;
     }
 
