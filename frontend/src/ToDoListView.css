@@ -52,6 +52,7 @@ body,
   background-color: transparent;
   color: #f8fafc;
   text-align: left;
+  transition: background-color 0.2s;
 }
 
 .selected-category-button {
@@ -67,6 +68,26 @@ body,
 .task-list-title {
   margin-top: 0;
   text-align: center;
+}
+
+.add-task-button {
+  width: 100%;
+  text-align: center;
+  background: #164346;
+  border: none;
+  border-radius: 8px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.5rem 0 1rem 0;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.add-task-button:hover {
+  box-shadow:
+    0 0 12px rgba(22, 67, 70, 0.8),
+    0 0 24px rgba(22, 67, 70, 0.4);
 }
 
 .todo-list {

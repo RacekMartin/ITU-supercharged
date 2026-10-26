@@ -244,9 +244,9 @@ function TaskList({
 }) {
   return (
     <section className="task-list-column">
-      <h2 className="task-list-title">{section} Tasks</h2>
+      <h2 className="task-list-title">{section}</h2>
 
-      {/* The "Add new task" input goes here */}
+      <button className="add-task-button">Add new task...</button>
 
       <ul className="todo-list">
         {tasks.map((task) => (
