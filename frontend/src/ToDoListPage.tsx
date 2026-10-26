@@ -1,5 +1,5 @@
 // author : Adam Ivan (xivanad00)
-import "./ToDoListView.css";
+import "./ToDoListPage.css";
 import { useState, useMemo } from "react";
 
 // --- MODEL ---
