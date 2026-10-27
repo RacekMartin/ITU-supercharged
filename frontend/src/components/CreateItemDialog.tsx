@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 type CreateItemDialogProps = {
     itemType: 'notebook' | 'note';
     onClose: () => void;
-    onCreate: (name: string) => void;
+    onCreate: (name: string) => void | boolean | Promise<void | boolean>;
 };
 
 export default function CreateItemDialog({ itemType, onClose, onCreate }: CreateItemDialogProps) {
@@ -11,10 +11,12 @@ export default function CreateItemDialog({ itemType, onClose, onCreate }: Create
     const isNote = itemType === 'note';
     const itemLabel = isNote ? 'note' : 'notebook';
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        onCreate(name.trim());
-        onClose();
+        const created = await onCreate(name.trim());
+        if (created !== false) {
+            onClose();
+        }
     };
 
     return (

@@ -1,12 +1,5 @@
-import { useState } from "react";
-
-type Notebook = {
-    id: string;
-    name: string;
-    colorHex: string | null;
-    deleteTime: string | null;
-    userId: string;
-};
+import { useEffect, useState } from "react";
+import notebookApi, { type Notebook } from "../services/notebookApi";
 
 type Note = {
     id: string;
@@ -16,75 +9,58 @@ type Note = {
     parentId: string | null;
 };
 
-const mockNotebooks: Notebook[] = [
-    {
-        id: '550e8400-e29b-41d4-a716-446655440001',
-        name: 'Personal',
-        colorHex: '#7C3AED',
-        deleteTime: null,
-        userId: '550e8400-e29b-41d4-a716-446655440000',
-    },
-    {
-        id: '550e8400-e29b-41d4-a716-446655440002',
-        name: 'School',
-        colorHex: '#2563EB',
-        deleteTime: null,
-        userId: '550e8400-e29b-41d4-a716-446655440000',
-    },
-];
-
-const mockNotes: Note[] = [
-    {
-        id: '550e8400-e29b-41d4-a716-446655440101',
-        name: 'Project notes',
-        content: 'Notes for the current project',
-        notebookId: '550e8400-e29b-41d4-a716-446655440002',
-        parentId: null,
-    },
-    {
-        id: '550e8400-e29b-41d4-a716-446655440102',
-        name: 'Math',
-        content: 'Math notes',
-        notebookId: '550e8400-e29b-41d4-a716-446655440002',
-        parentId: null,
-    },
-    {
-        id: '550e8400-e29b-41d4-a716-446655440103',
-        name: 'Complex numbers',
-        content: 'Notes about complex numbers',
-        notebookId: '550e8400-e29b-41d4-a716-446655440002',
-        parentId: '550e8400-e29b-41d4-a716-446655440102',
-    },
-    {
-        id: '550e8400-e29b-41d4-a716-446655440104',
-        name: 'Real numbers',
-        content: 'Notes about real numbers',
-        notebookId: '550e8400-e29b-41d4-a716-446655440002',
-        parentId: '550e8400-e29b-41d4-a716-446655440102',
-    },
-    {
-        id: '550e8400-e29b-41d4-a716-446655440105',
-        name: 'Random notes',
-        content: 'Miscellaneous notes',
-        notebookId: '550e8400-e29b-41d4-a716-446655440001',
-        parentId: null,
-    },
-];
-
 export default function useNotesViewModel() {
 
     const [preview, setPreview] = useState(true);
     const [notesContent, setNotesContent] = useState('');
-    const [notebooks, setNotebooks] = useState<Notebook[]>(mockNotebooks);
-    const [notes, setNotes] = useState<Note[]>(mockNotes);
+    const [notebooks, setNotebooks] = useState<Notebook[]>([]);
+    const [notes, setNotes] = useState<Note[]>([]); // todo: update 
     const [navContent, setNavContent] = useState<Note[] | Notebook[]>([]);
     const [history, setHistory] = useState<string[]>([]);
     const [openedNotebook, setOpenedNotebook] = useState<null | string>(null);
     const [noteOpened, setNoteOpened] = useState(false);
     const [noteName, setNoteName] = useState<string | null>(null);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [notebooksLoading, setNotebooksLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    // todo: update to fetch the real db data leter
+    // fetch users notebooks based on their id upon mounting the notes page
+    useEffect(() => {
+        let isMounted = true; // when false the notes view ignores the fetched data and does not update the view itself
+
+        const loadNotebooks = async () => {
+            const userId = sessionStorage.getItem('userId');
+            if (!userId) {
+                if (isMounted) {
+                    setErrorMessage('Your user session was not found. Please log in again.');
+                    setNotebooksLoading(false);
+                }
+                return;
+            }
+
+            try {
+                const loadedNotebooks = await notebookApi.getActiveNotebooks(userId);
+                if (isMounted) {
+                    setNotebooks(loadedNotebooks);
+                    setNavContent(loadedNotebooks);
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setErrorMessage(error instanceof Error ? error.message : 'Unable to load notebooks.');
+                }
+            } finally {
+                if (isMounted) {
+                    setNotebooksLoading(false);
+                }
+            }
+        };
+
+        void loadNotebooks();
+        return () => { // runs everytime the page is unmounted - change page via navigation
+            isMounted = false;
+        };
+    }, []);
+
     const handleNoteClick = (clickedId: string) => {
         const note = notes.find((mockNote) => mockNote.id === clickedId);
         if (!note) {
@@ -160,16 +136,22 @@ export default function useNotesViewModel() {
         setIsCreateDialogOpen(false);
     };
 
-    const handleCreateNotebook = (name: string) => {
-        const newNotebook: Notebook = {
-            id: crypto.randomUUID(),
-            name,
-            colorHex: null,
-            deleteTime: null,
-            userId: mockNotebooks[0].userId,
-        };
+    const handleCreateNotebook = async (name: string): Promise<boolean> => {
+        const userId = sessionStorage.getItem('userId');
+        if (!userId) {
+            setErrorMessage('Your user session was not found. Please log in again.');
+            return false;
+        }
 
-        setNotebooks((currentNotebooks) => [...currentNotebooks, newNotebook]);
+        try {
+            const createdNotebook = await notebookApi.createNotebook(name, userId);
+            setNotebooks((currentNotebooks) => [...currentNotebooks, createdNotebook]);
+            setErrorMessage(null);
+            return true;
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Unable to create notebook.');
+            return false;
+        }
     };
 
     const handleCreateNote = (name: string) => {
@@ -209,6 +191,8 @@ export default function useNotesViewModel() {
         handleCreateNotebook,
         handleCreateNote,
         isCreateDialogOpen,
+        notebooksLoading,
+        errorMessage,
         openedNotebook,
         noteOpened,
         noteName,
