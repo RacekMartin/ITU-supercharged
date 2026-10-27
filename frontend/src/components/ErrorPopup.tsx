@@ -6,7 +6,7 @@ type ErrorPopupProps = {
     errorMsg: string
 }
 
-const CLOSE_ERROR_TIME_SEC = 3000;
+const CLOSE_ERROR_TIME_SEC = 5000;
 
 
 export default function ErrorPopup({ errorMsg }: ErrorPopupProps) {

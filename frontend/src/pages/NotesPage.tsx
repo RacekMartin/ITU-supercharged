@@ -13,10 +13,6 @@ export default function NotesPage() {
     return (
         <div className="note-page-wrapper">
             <Navigation />
-            <div className="notes-status" aria-live="polite">
-                {noteViewModel.notebooksLoading && <p>Loading notebooks...</p>}
-                {noteViewModel.errorMessage && <p role="alert">{noteViewModel.errorMessage}</p>}
-            </div>
             <NotesNavigation viewModel={noteViewModel} />
             <NoteTextArea viewModel={noteViewModel} />
             {noteViewModel.errorMessage &&
