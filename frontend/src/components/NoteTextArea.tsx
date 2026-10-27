@@ -14,10 +14,12 @@ export default function NoteTextArea({ viewModel: noteViewModel }: NoteTextAreaP
             {
                 !noteViewModel.noteOpened &&
                 <div className="notes-placeholder">
-                    <span>
-                        You don't have any notes opened right now. <br />
+                    <p>
+                        <b>You don't have any notes opened right now.</b>
+                    </p>
+                    <p>
                         You can find them in the notes navigation.
-                    </span>
+                    </p>
                 </div>
             }
             {

@@ -2,6 +2,7 @@
 import '../css/NotesNavigation.css';
 //images
 import backArrow from '../assets/back-return.svg';
+import newNoteIcon from '../assets/new-notebook-icon-badge.png';
 import type { NotesViewModel } from '../viewmodels/useNotesViewModel';
 // other
 
@@ -21,6 +22,11 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                         <img src={backArrow} alt="" />
                     </div>
                 }
+                {
+                    <section className='create-new-btn'>
+                        <img src={newNoteIcon}></img>
+                    </section>
+                }
             </div>
             <nav className='notes-nav'>
                 {
@@ -34,6 +40,7 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                                     }}
                                     onClick={() => noteViewModel.handleNotebookClick(notebook.id)}>
                                     <h3>{notebook.name}</h3>
+                                    <p onClick={() => { }}>...</p>
                                 </section>
                             ))
                         ) :
@@ -47,8 +54,7 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                             ))
                         )
                 }
-
             </nav>
-        </div>
+        </div >
     );
 }
