@@ -75,78 +75,127 @@ export default function useNotesViewModel() {
 
     const [preview, setPreview] = useState(true);
     const [notesContent, setNotesContent] = useState('');
+    const [notebooks, setNotebooks] = useState<Notebook[]>(mockNotebooks);
+    const [notes, setNotes] = useState<Note[]>(mockNotes);
     const [navContent, setNavContent] = useState<Note[] | Notebook[]>([]);
     const [history, setHistory] = useState<string[]>([]);
     const [openedNotebook, setOpenedNotebook] = useState<null | string>(null);
     const [noteOpened, setNoteOpened] = useState(false);
     const [noteName, setNoteName] = useState<string | null>(null);
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     // todo: update to fetch the real db data leter
     const handleNoteClick = (clickedId: string) => {
-        const note = mockNotes.find((mockNote) => mockNote.id === clickedId);
+        const note = notes.find((mockNote) => mockNote.id === clickedId);
         if (!note) {
             throw new Error(`Note not found: ${clickedId}`);
         }
 
-        const notes = mockNotes.filter(
+        const childNotes = notes.filter(
             (mockNote) => mockNote.parentId === clickedId
         );
 
-        history.push(clickedId);
-        setHistory(history);
-        setNavContent(notes);
+        setHistory((previousHistory) => [...previousHistory, clickedId]);
+        setNavContent(childNotes);
         setNotesContent(note.content);
         setNoteName(note.name);
         setNoteOpened(true);
     }
 
     const handleNotebookClick = (clickedId: string) => {
-        const notebook = mockNotebooks.find((mockNoteBook) => mockNoteBook.id === clickedId);
+        const notebook = notebooks.find((mockNoteBook) => mockNoteBook.id === clickedId);
         if (!notebook) {
             throw new Error(`Note not found: ${clickedId}`);
         }
 
-        const notes = mockNotes.filter(
+        const notebookNotes = notes.filter(
             (mockNoteBook) =>
                 mockNoteBook.notebookId === clickedId &&
                 mockNoteBook.parentId === null
         );
 
         setOpenedNotebook(clickedId);
-        setNavContent(notes);
+        setNavContent(notebookNotes);
+        setHistory([]);
+        setNoteOpened(false);
     }
 
     const handleBackButtonClick = () => {
         // no opened notes - display notebooks
         if (history.length === 0) {
-            setNavContent(mockNotebooks);
+            setNavContent(notebooks);
             setOpenedNotebook(null);
+            setNoteOpened(false);
             return;
         }
 
         // there are other notes above the current ones in the hierarchy - display notes
-        const lastClickedNoteId = history.pop();
-        const lastClickedNote = mockNotes.find((mockNote) => mockNote.id === lastClickedNoteId);
+        const lastClickedNoteId = history[history.length - 1];
+        const remainingHistory = history.slice(0, -1);
+        const lastClickedNote = notes.find((mockNote) => mockNote.id === lastClickedNoteId);
 
         if (!lastClickedNote) {
             throw new Error(`Note not found: ${lastClickedNoteId}`);
         }
 
-        // this condition: mockNote.notebookId === lastClickedNote.notebookId && mockNote.parentId === null
-        // needs to keep this mockNote.parentId === null, because otherwise all notes inside the notebook are displayed
-        // if the parentId is null we want to display only top level notes inside the notebook not all its notes
-        // mockNote.parentId === null this condition inside filter does exactly that - it keep only top level notes of the notebook
-        let notes = lastClickedNote.parentId === null ?
-            mockNotes.filter((mockNote) => mockNote.notebookId === lastClickedNote.notebookId && mockNote.parentId === null) :
-            mockNotes.filter((mockNote) => mockNote.parentId === lastClickedNote.parentId);
+        const parentNote = remainingHistory.length > 0
+            ? notes.find((mockNote) => mockNote.id === remainingHistory[remainingHistory.length - 1])
+            : null;
+        const siblingNotes = lastClickedNote.parentId === null
+            ? notes.filter((mockNote) => mockNote.notebookId === lastClickedNote.notebookId && mockNote.parentId === null)
+            : notes.filter((mockNote) => mockNote.parentId === lastClickedNote.parentId);
 
-        setHistory(history);
-        setNavContent(notes);
-        setNotesContent(lastClickedNote.content);
+        setHistory(remainingHistory);
+        setNavContent(siblingNotes);
+        setNoteOpened(parentNote !== null);
+        setNoteName(parentNote?.name ?? null);
+        setNotesContent(parentNote?.content ?? '');
+    };
+
+    const handleCreateButtonClick = () => {
+        setIsCreateDialogOpen(true);
+    };
+
+    const handleCloseCreateDialog = () => {
+        setIsCreateDialogOpen(false);
+    };
+
+    const handleCreateNotebook = (name: string) => {
+        const newNotebook: Notebook = {
+            id: crypto.randomUUID(),
+            name,
+            colorHex: null,
+            deleteTime: null,
+            userId: mockNotebooks[0].userId,
+        };
+
+        setNotebooks((currentNotebooks) => [...currentNotebooks, newNotebook]);
+    };
+
+    const handleCreateNote = (name: string) => {
+        if (openedNotebook === null) {
+            throw new Error('Cannot create a note without an opened notebook.');
+        }
+
+        const parentId = noteOpened ? history[history.length - 1] ?? null : null;
+        const newNote: Note = {
+            id: crypto.randomUUID(),
+            name,
+            content: '',
+            notebookId: openedNotebook,
+            parentId,
+        };
+
+        setNotes((currentNotes) => [...currentNotes, newNote]);
+        setHistory((currentHistory) => [...currentHistory, newNote.id]);
+        setNavContent([]);
+        setNotesContent(newNote.content);
+        setNoteName(newNote.name);
+        setNoteOpened(true);
     };
 
     return {
-        notebooks: mockNotebooks,
+        notebooks,
         navContent,
         preview,
         setPreview,
@@ -155,6 +204,11 @@ export default function useNotesViewModel() {
         handleNoteClick,
         handleNotebookClick,
         handleBackButtonClick,
+        handleCreateButtonClick,
+        handleCloseCreateDialog,
+        handleCreateNotebook,
+        handleCreateNote,
+        isCreateDialogOpen,
         openedNotebook,
         noteOpened,
         noteName,

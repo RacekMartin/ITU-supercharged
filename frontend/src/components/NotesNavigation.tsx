@@ -3,6 +3,7 @@ import '../css/NotesNavigation.css';
 //images
 import backArrow from '../assets/back-return.svg';
 import newNoteIcon from '../assets/new-notebook-icon-badge.png';
+import CreateItemDialog from './CreateItemDialog';
 import type { NotesViewModel } from '../viewmodels/useNotesViewModel';
 // other
 
@@ -23,9 +24,14 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                     </div>
                 }
                 {
-                    <section className='create-new-btn'>
-                        <img src={newNoteIcon}></img>
-                    </section>
+                    <button
+                        className='create-new-btn'
+                        type="button"
+                        aria-label={`Create a new ${noteViewModel.openedNotebook === null ? 'notebook' : 'note'}`}
+                        onClick={noteViewModel.handleCreateButtonClick}
+                    >
+                        <img src={newNoteIcon} alt="" />
+                    </button>
                 }
             </div>
             <nav className='notes-nav'>
@@ -55,6 +61,20 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                         )
                 }
             </nav>
+            {noteViewModel.isCreateDialogOpen && noteViewModel.openedNotebook === null && (
+                <CreateItemDialog
+                    itemType="notebook"
+                    onClose={noteViewModel.handleCloseCreateDialog}
+                    onCreate={noteViewModel.handleCreateNotebook}
+                />
+            )}
+            {noteViewModel.isCreateDialogOpen && noteViewModel.openedNotebook !== null && (
+                <CreateItemDialog
+                    itemType="note"
+                    onClose={noteViewModel.handleCloseCreateDialog}
+                    onCreate={noteViewModel.handleCreateNote}
+                />
+            )}
         </div >
     );
 }
