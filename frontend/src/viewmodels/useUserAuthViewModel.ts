@@ -28,7 +28,8 @@ export function useUserAuthViewModel() {
         }
 
         try {
-            await userApi.sendRegisterRequest(data);
+            const user = await userApi.sendRegisterRequest(data);
+            sessionStorage.setItem('userId', user.id);
             return true;
         } catch (error) {
             setDisplayError(true);
@@ -64,7 +65,8 @@ export function useUserAuthViewModel() {
         }
 
         try {
-            await userApi.sendLoginRequest(data);
+            const user = await userApi.sendLoginRequest(data);
+            sessionStorage.setItem('userId', user.id);
             return true;
         } catch (error) {
             setDisplayError(true);
