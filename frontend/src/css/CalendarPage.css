@@ -1,0 +1,57 @@
+:root {
+  --cal-bg: #1a2b30;
+  --cal-panel-line: #164044;
+  --cal-teal: #174548;
+  --cal-red: #8b2320;
+  --cal-cell: #d9d6d0;
+  --cal-cell-out: #8a8280;
+  --cal-text: #f2f0ec;
+  --cal-ink: #1a1a1a;
+}
+
+.calendar-page {
+  flex: 1;
+  min-width: 0;
+  /* pevna vyska = okno; ziadny panel ju nemoze natiahnut obsahom */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  /*grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);*/
+  column-gap: 0;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px;
+  background: var(--cal-panel-line);
+  color: var(--cal-text);
+  box-sizing: border-box;
+}
+
+.cal-resizer {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+.cal-resizer::after {          /* sirsia klikacia plocha, nez je vidiet */
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+.cal-resizer:hover,
+.cal-resizer:focus-visible { background: var(--cal-teal); }
+
+.cal-side {
+  position: relative;
+  min-height: 0;
+  background: var(--cal-bg);
+  overflow: hidden;
+}
+
+.calendar-page button { font: inherit; }
+.calendar-page button:focus-visible,
+.calendar-page input:focus-visible,
+.calendar-page textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+

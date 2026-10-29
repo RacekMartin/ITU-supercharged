@@ -1,6 +1,7 @@
 import './css/App.css';
 import LoginPage from './pages/LoginPage';
 import NotesPage from './pages/NotesPage';
+  import CalendarPage from './pages/CalendarPage';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import RegisterPage from './pages/RegisterPage';
@@ -18,5 +19,6 @@ function App() {
     </>
   )
 }
+            <Route path='/calendar' element={<CalendarPage />} />
 
 export default App
