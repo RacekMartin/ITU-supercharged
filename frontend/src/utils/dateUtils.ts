@@ -11,7 +11,7 @@ export const fromKey = (key: string) => {
 
 export const isSameDay = (a: Date, b: Date) => toKey(a) === toKey(b);
 
-/** 6 tyzdnov (42 dni) zacinajucich pondelkom, ako vo wireframe. */
+/** 6 tyzdnov (42 dni) zacinajucich pondelkom */
 export function getMonthGrid(year: number, month: number): Date[] {
   const first = new Date(year, month, 1);
   const offset = (first.getDay() + 6) % 7; // Po = 0
@@ -27,7 +27,7 @@ export const monthTitle = (d: Date) =>
 export const weekdayName = (d: Date) =>
   d.toLocaleDateString("en-US", { weekday: "long" });
 
-/** "5. 10. 2026" */
+
 export const formatDate = (d: Date) =>
   `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
 

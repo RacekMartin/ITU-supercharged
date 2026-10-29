@@ -12,12 +12,10 @@
 .calendar-page {
   flex: 1;
   min-width: 0;
-  /* pevna vyska = okno; ziadny panel ju nemoze natiahnut obsahom */
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  /*grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);*/
   column-gap: 0;
   grid-template-rows: minmax(0, 1fr);
   gap: 6px;
