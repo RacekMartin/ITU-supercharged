@@ -15,7 +15,7 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
     return (
         <div className="notes-nav-wrapper">
             <div className='nav-header'>
-                <h1>{noteViewModel.openedNotebook === null ? "Your Notebooks" : "Notes"}</h1>
+                <h1>{noteViewModel.openedNotebook === null ? "Your Notebooks" : `${noteViewModel.openedNotebook.notebookName}`}</h1>
                 {
                     noteViewModel.openedNotebook !== null &&
                     <div className='back-button'
@@ -37,14 +37,28 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                     <form
                         id='create-new-item'
                         className='notes-nav-item create-new-item'
-                        onSubmit={noteViewModel.handleCreateNotebook}>
+                        onSubmit={(event) => {
+                            if (noteViewModel.openedNotebook !== null) {
+                                noteViewModel.handleCreateNote(event);
+                            } else {
+                                noteViewModel.handleCreateNotebook(event);
+                            }
+                        }}>
                         <input
                             type="text"
-                            placeholder='Type name here...'
-                            value={noteViewModel.newNotebookName}
-                            onChange={(event) => noteViewModel.setNewNotebookName(event.target.value)}
+                            placeholder={`Type ${noteViewModel.openedNotebook !== null ? 'note' : 'notebook'} name here...`}
+                            value={noteViewModel.openedNotebook !== null
+                                ? noteViewModel.newNoteName
+                                : noteViewModel.newNotebookName}
+                            onChange={(event) => {
+                                if (noteViewModel.openedNotebook !== null) {
+                                    noteViewModel.setNewNoteName(event.target.value);
+                                } else {
+                                    noteViewModel.setNewNotebookName(event.target.value);
+                                }
+                            }}
                             required
-                            aria-label="Notebook name"
+                            aria-label={noteViewModel.openedNotebook !== null ? 'Note name' : 'Notebook name'}
                         />
                         {
                             !noteViewModel.openedNotebook &&

@@ -16,6 +16,11 @@ type Note = {
     parentId: string | null;
 };
 
+type OpenedNotebookInfo = {
+    id: string;
+    notebookName: string;
+}
+
 const mockNotebooks: Notebook[] = [
     {
         id: '550e8400-e29b-41d4-a716-446655440001',
@@ -79,11 +84,12 @@ export default function useNotesViewModel() {
     const [notes, setNotes] = useState<Note[]>(mockNotes);
     const [navContent, setNavContent] = useState<Note[] | Notebook[]>([]);
     const [history, setHistory] = useState<string[]>([]);
-    const [openedNotebook, setOpenedNotebook] = useState<null | string>(null);
+    const [openedNotebook, setOpenedNotebook] = useState<null | OpenedNotebookInfo>(null);
     const [noteOpened, setNoteOpened] = useState(false);
     const [noteName, setNoteName] = useState<string | null>(null);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [newNotebookName, setNewNotebookName] = useState('');
+    const [newNoteName, setNewNoteName] = useState('');
     const [newNotebookColor, setNewNotebookColor] = useState('#164346');
 
     const handleNoteClick = (clickedId: string) => {
@@ -115,7 +121,7 @@ export default function useNotesViewModel() {
                 mockNoteBook.parentId === null
         );
 
-        setOpenedNotebook(clickedId);
+        setOpenedNotebook({id: clickedId, notebookName: notebook.name});
         setNavContent(notebookNotes);
         setHistory([]);
         setNoteOpened(false);
@@ -263,7 +269,7 @@ export default function useNotesViewModel() {
         );
         setNavContent([]);
 
-        if (openedNotebook === notebookId) {
+        if (openedNotebook?.id === notebookId) {
             setOpenedNotebook(null);
             setHistory([]);
             setNoteOpened(false);
@@ -272,9 +278,16 @@ export default function useNotesViewModel() {
         }
     };
 
-    const handleCreateNote = (name: string) => {
+    const handleCreateNote = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
         if (openedNotebook === null) {
             throw new Error('Cannot create a note without an opened notebook.');
+        }
+
+        const name = newNoteName.trim();
+        if (!name) {
+            return;
         }
 
         const parentId = noteOpened ? history[history.length - 1] ?? null : null;
@@ -282,7 +295,7 @@ export default function useNotesViewModel() {
             id: crypto.randomUUID(),
             name,
             content: '',
-            notebookId: openedNotebook,
+            notebookId: openedNotebook.id,
             parentId,
         };
 
@@ -292,6 +305,8 @@ export default function useNotesViewModel() {
         setNotesContent(newNote.content);
         setNoteName(newNote.name);
         setNoteOpened(true);
+        setNewNoteName('');
+        setIsCreateDialogOpen(false);
     };
 
     return {
@@ -313,6 +328,8 @@ export default function useNotesViewModel() {
         isCreateDialogOpen,
         newNotebookName,
         setNewNotebookName,
+        newNoteName,
+        setNewNoteName,
         newNotebookColor,
         setNewNotebookColor,
         openedNotebook,
