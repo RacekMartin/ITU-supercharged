@@ -24,6 +24,10 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                     </div>
                 }
             </div>
+            {
+                noteViewModel.currentPath !== '' &&
+                <h2 className='current-path'>{noteViewModel.currentPath}</h2>
+            }
             <nav className='notes-nav'>
                 <section
                     className='notes-nav-item'

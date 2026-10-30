@@ -9,6 +9,7 @@ type OpenedNotebookInfo = {
 
 export default function useNotesViewModel() {
 
+    const [currentPath, setCurrentPath] = useState('');
     const [preview, setPreview] = useState(true);
     const [notesContent, setNotesContentState] = useState('');
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
@@ -58,15 +59,16 @@ export default function useNotesViewModel() {
     };
 
     const handleNoteClick = (clickedId: string) => {
-        const note = notes.find((mockNote) => mockNote.id === clickedId);
+        const note = notes.find((note) => note.id === clickedId);
         if (!note) {
             throw new Error(`Note not found: ${clickedId}`);
         }
 
         const childNotes = notes.filter(
-            (mockNote) => mockNote.parentId === clickedId
+            (note) => note.parentId === clickedId
         );
 
+        setCurrentPath(currentPath + `${note.name}/`);
         setHistory((previousHistory) => [...previousHistory, clickedId]);
         setNavContent(childNotes);
         setNotesContent(note.content);
@@ -75,7 +77,7 @@ export default function useNotesViewModel() {
     }
 
     const handleNotebookClick = async (clickedId: string) => {
-        const notebook = notebooks.find((mockNoteBook) => mockNoteBook.id === clickedId);
+        const notebook = notebooks.find((notebookItem) => notebookItem.id === clickedId);
         if (!notebook) {
             throw new Error(`Note not found: ${clickedId}`);
         }
@@ -90,6 +92,7 @@ export default function useNotesViewModel() {
             setNoteName(null);
             setNotesContent('');
             setErrorMessage(null);
+            setCurrentPath(currentPath + `${notebook.name}/`);
         } catch (error) {
             setErrorMessage(error instanceof Error ? error.message : 'Unable to load notes.');
         }
@@ -103,30 +106,34 @@ export default function useNotesViewModel() {
             setNoteOpened(false);
             setNoteName(null);
             setNotesContent('');
+            setCurrentPath('');
             return;
         }
 
         // there are other notes above the current ones in the hierarchy - display notes
         const lastClickedNoteId = history[history.length - 1];
         const remainingHistory = history.slice(0, -1);
-        const lastClickedNote = notes.find((mockNote) => mockNote.id === lastClickedNoteId);
+        const lastClickedNote = notes.find((note) => note.id === lastClickedNoteId);
 
         if (!lastClickedNote) {
             throw new Error(`Note not found: ${lastClickedNoteId}`);
         }
 
         const parentNote = remainingHistory.length > 0
-            ? notes.find((mockNote) => mockNote.id === remainingHistory[remainingHistory.length - 1])
+            ? notes.find((note) => note.id === remainingHistory[remainingHistory.length - 1])
             : null;
         const siblingNotes = lastClickedNote.parentId === null
-            ? notes.filter((mockNote) => mockNote.notebookId === lastClickedNote.notebookId && mockNote.parentId === null)
-            : notes.filter((mockNote) => mockNote.parentId === lastClickedNote.parentId);
+            ? notes.filter((note) => note.notebookId === lastClickedNote.notebookId && note.parentId === null)
+            : notes.filter((note) => note.parentId === lastClickedNote.parentId);
 
         setHistory(remainingHistory);
         setNavContent(siblingNotes);
         setNoteOpened(parentNote !== null);
         setNoteName(parentNote?.name ?? null);
         setNotesContent(parentNote?.content ?? '');
+
+        // remove the last / and note name from the path
+        setCurrentPath(currentPath.replace(`${noteName}/`, ''));
     };
 
     const handleCreateButtonClick = () => {
@@ -291,6 +298,7 @@ export default function useNotesViewModel() {
             setNewNoteName('');
             setIsCreateDialogOpen(false);
             setErrorMessage(null);
+            setCurrentPath(currentPath + `${name}/`)
         } catch (error) {
             setErrorMessage(error instanceof Error ? error.message : 'Unable to create note.');
         }
@@ -347,7 +355,8 @@ export default function useNotesViewModel() {
         noteOpened,
         noteName,
         setNoteName,
-        errorMessage: errorMessage ?? (!userId ? 'Please log in to load your notebooks.' : null)
+        errorMessage: errorMessage ?? (!userId ? 'Please log in to load your notebooks.' : null),
+        currentPath
     };
 }
 

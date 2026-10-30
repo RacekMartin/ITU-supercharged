@@ -3,6 +3,7 @@
     border-right: 3px solid var(--accent-color);
     padding: 2rem;
     overflow: hidden;
+    max-width: 17.5rem;
 }
 
 .notes-nav {
@@ -17,8 +18,10 @@ h1 {
     font-size: 1.75rem;
 }
 
-h2 {
-    font-size: 1.5rem;
+.current-path {
+    margin-top: 1rem;
+    font-size: 1rem;
+    text-wrap: wrap;
 }
 
 h3 {

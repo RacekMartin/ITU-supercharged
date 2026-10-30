@@ -2,8 +2,6 @@ import '../css/NotesTextArea.css';
 import type { NotesViewModel } from '../viewmodels/useNotesViewModel';
 import ReactMarkdown from "react-markdown";
 
-// todo: delete later when proper state management is implemented
-
 type NoteTextAreaProps = {
     viewModel: NotesViewModel;
 };
