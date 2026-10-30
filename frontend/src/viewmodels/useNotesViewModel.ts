@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
-import notebookApi, { type Notebook } from "../services/notebookApi";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+
+type Notebook = {
+    id: string;
+    name: string;
+    colorHex: string | null;
+    deleteTime: string | null;
+    userId: string;
+};
 
 type Note = {
     id: string;
@@ -9,57 +16,75 @@ type Note = {
     parentId: string | null;
 };
 
+const mockNotebooks: Notebook[] = [
+    {
+        id: '550e8400-e29b-41d4-a716-446655440001',
+        name: 'Personal',
+        colorHex: '#7C3AED',
+        deleteTime: null,
+        userId: '550e8400-e29b-41d4-a716-446655440000',
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440002',
+        name: 'School',
+        colorHex: '#2563EB',
+        deleteTime: null,
+        userId: '550e8400-e29b-41d4-a716-446655440000',
+    },
+];
+
+const mockNotes: Note[] = [
+    {
+        id: '550e8400-e29b-41d4-a716-446655440101',
+        name: 'Project notes',
+        content: 'Notes for the current project',
+        notebookId: '550e8400-e29b-41d4-a716-446655440002',
+        parentId: null,
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440102',
+        name: 'Math',
+        content: 'Math notes',
+        notebookId: '550e8400-e29b-41d4-a716-446655440002',
+        parentId: null,
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440103',
+        name: 'Complex numbers',
+        content: 'Notes about complex numbers',
+        notebookId: '550e8400-e29b-41d4-a716-446655440002',
+        parentId: '550e8400-e29b-41d4-a716-446655440102',
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440104',
+        name: 'Real numbers',
+        content: 'Notes about real numbers',
+        notebookId: '550e8400-e29b-41d4-a716-446655440002',
+        parentId: '550e8400-e29b-41d4-a716-446655440102',
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440105',
+        name: 'Random notes',
+        content: 'Miscellaneous notes',
+        notebookId: '550e8400-e29b-41d4-a716-446655440001',
+        parentId: null,
+    },
+];
+
 export default function useNotesViewModel() {
 
     const [preview, setPreview] = useState(true);
     const [notesContent, setNotesContent] = useState('');
-    const [notebooks, setNotebooks] = useState<Notebook[]>([]);
-    const [notes, setNotes] = useState<Note[]>([]); // todo: update 
+    const [notebooks, setNotebooks] = useState<Notebook[]>(mockNotebooks);
+    const [notes, setNotes] = useState<Note[]>(mockNotes);
     const [navContent, setNavContent] = useState<Note[] | Notebook[]>([]);
     const [history, setHistory] = useState<string[]>([]);
     const [openedNotebook, setOpenedNotebook] = useState<null | string>(null);
     const [noteOpened, setNoteOpened] = useState(false);
     const [noteName, setNoteName] = useState<string | null>(null);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-    const [notebooksLoading, setNotebooksLoading] = useState(true);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-    // fetch users notebooks based on their id upon mounting the notes page
-    useEffect(() => {
-        let isMounted = true; // when false the notes view ignores the fetched data and does not update the view itself
-
-        const loadNotebooks = async () => {
-            const userId = sessionStorage.getItem('userId');
-            if (!userId) {
-                if (isMounted) {
-                    setErrorMessage('Your user session was not found. Please log in again.');
-                    setNotebooksLoading(false);
-                }
-                return;
-            }
-
-            try {
-                const loadedNotebooks = await notebookApi.getActiveNotebooks(userId);
-                if (isMounted) {
-                    setNotebooks(loadedNotebooks);
-                    setNavContent(loadedNotebooks);
-                }
-            } catch (error) {
-                if (isMounted) {
-                    setErrorMessage(error instanceof Error ? error.message : 'Unable to load notebooks.');
-                }
-            } finally {
-                if (isMounted) {
-                    setNotebooksLoading(false);
-                }
-            }
-        };
-
-        void loadNotebooks();
-        return () => { // runs everytime the page is unmounted - change page via navigation
-            isMounted = false;
-        };
-    }, []);
+    const [newNotebookName, setNewNotebookName] = useState('');
+    const [newNotebookColor, setNewNotebookColor] = useState('#164346');
 
     const handleNoteClick = (clickedId: string) => {
         const note = notes.find((mockNote) => mockNote.id === clickedId);
@@ -136,21 +161,114 @@ export default function useNotesViewModel() {
         setIsCreateDialogOpen(false);
     };
 
-    const handleCreateNotebook = async (name: string): Promise<boolean> => {
-        const userId = sessionStorage.getItem('userId');
-        if (!userId) {
-            setErrorMessage('Your user session was not found. Please log in again.');
-            return false;
+    useEffect(() => {
+        if (!isCreateDialogOpen) {
+            return;
         }
 
-        try {
-            const createdNotebook = await notebookApi.createNotebook(name, userId);
-            setNotebooks((currentNotebooks) => [...currentNotebooks, createdNotebook]);
-            setErrorMessage(null);
-            return true;
-        } catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Unable to create notebook.');
-            return false;
+        const handleClickOutsideCreateDialog = (event: globalThis.MouseEvent) => {
+            const target = event.target;
+            if (!(target instanceof Element) || !target.closest('#create-new-item')) {
+                setIsCreateDialogOpen(false);
+            }
+        };
+
+        document.addEventListener('click', handleClickOutsideCreateDialog, true);
+        return () => document.removeEventListener('click', handleClickOutsideCreateDialog, true);
+    }, [isCreateDialogOpen]);
+
+    const handleCreateNotebook = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const name = newNotebookName.trim();
+        if (!name) {
+            return;
+        }
+
+        const newNotebook: Notebook = {
+            id: crypto.randomUUID(),
+            name,
+            colorHex: newNotebookColor,
+            deleteTime: null,
+            userId: mockNotebooks[0].userId,
+        };
+
+        setNotebooks((currentNotebooks) => [...currentNotebooks, newNotebook]);
+        setNewNotebookName('');
+        setNewNotebookColor('#164346');
+        setIsCreateDialogOpen(false);
+    };
+
+    const handleDeleteNote = (noteId: string, event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+
+        const noteToDelete = notes.find((note) => note.id === noteId);
+        if (!noteToDelete) {
+            throw new Error(`Note not found: ${noteId}`);
+        }
+
+        const deletedNoteIds = new Set([noteId]);
+        let hasNewDescendants = true;
+        while (hasNewDescendants) {
+            hasNewDescendants = false;
+            for (const note of notes) {
+                if (note.parentId !== null && deletedNoteIds.has(note.parentId) && !deletedNoteIds.has(note.id)) {
+                    deletedNoteIds.add(note.id);
+                    hasNewDescendants = true;
+                }
+            }
+        }
+
+        setNotes((currentNotes) => currentNotes.filter((note) => !deletedNoteIds.has(note.id)));
+        setNavContent(notes.filter((note) =>
+            note.notebookId === noteToDelete.notebookId &&
+            note.parentId === noteToDelete.parentId &&
+            !deletedNoteIds.has(note.id)
+        ));
+
+        if (history.some((historyNoteId) => deletedNoteIds.has(historyNoteId))) {
+            const remainingHistory = history.filter((historyNoteId) => !deletedNoteIds.has(historyNoteId));
+            const parentNote = remainingHistory.length > 0
+                ? notes.find((note) => note.id === remainingHistory[remainingHistory.length - 1]) ?? null
+                : null;
+            const updatedNavigation = parentNote
+                ? notes.filter((note) => note.parentId === parentNote.id && !deletedNoteIds.has(note.id))
+                : notes.filter((note) =>
+                    note.notebookId === noteToDelete.notebookId &&
+                    note.parentId === null &&
+                    !deletedNoteIds.has(note.id)
+                );
+
+            setHistory(remainingHistory);
+            setNavContent(updatedNavigation);
+            setNoteOpened(parentNote !== null);
+            setNoteName(parentNote?.name ?? null);
+            setNotesContent(parentNote?.content ?? '');
+        }
+    };
+
+    const handleDeleteNotebook = (notebookId: string, event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+
+        const notebookToDelete = notebooks.find((notebook) => notebook.id === notebookId);
+        if (!notebookToDelete) {
+            throw new Error(`Notebook not found: ${notebookId}`);
+        }
+
+        setNotebooks((currentNotebooks) =>
+            currentNotebooks.filter((notebook) => notebook.id !== notebookId)
+        );
+        setNotes((currentNotes) =>
+            currentNotes.filter((note) => note.notebookId !== notebookId)
+        );
+        setNavContent([]);
+
+        if (openedNotebook === notebookId) {
+            setOpenedNotebook(null);
+            setHistory([]);
+            setNoteOpened(false);
+            setNoteName(null);
+            setNotesContent('');
         }
     };
 
@@ -189,10 +307,14 @@ export default function useNotesViewModel() {
         handleCreateButtonClick,
         handleCloseCreateDialog,
         handleCreateNotebook,
+        handleDeleteNote,
+        handleDeleteNotebook,
         handleCreateNote,
         isCreateDialogOpen,
-        notebooksLoading,
-        errorMessage,
+        newNotebookName,
+        setNewNotebookName,
+        newNotebookColor,
+        setNewNotebookColor,
         openedNotebook,
         noteOpened,
         noteName,

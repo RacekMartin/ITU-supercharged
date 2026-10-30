@@ -3,7 +3,7 @@ import '../css/NotesNavigation.css';
 //images
 import backArrow from '../assets/back-return.svg';
 import newNoteIcon from '../assets/new-notebook-icon-badge.png';
-import CreateItemDialog from './CreateItemDialog';
+import trashIcon from '../assets/trash-icon-lines.svg';
 import type { NotesViewModel } from '../viewmodels/useNotesViewModel';
 // other
 
@@ -15,7 +15,7 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
     return (
         <div className="notes-nav-wrapper">
             <div className='nav-header'>
-                <h2>{noteViewModel.openedNotebook === null ? "Notebooks" : "Notes"}</h2>
+                <h2>{noteViewModel.openedNotebook === null ? "Your Notebooks" : "Notes"}</h2>
                 {
                     noteViewModel.openedNotebook !== null &&
                     <div className='back-button'
@@ -23,18 +23,43 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                         <img src={backArrow} alt="" />
                     </div>
                 }
-                {
-                    <button
-                        className='create-new-btn'
-                        type="button"
-                        aria-label={`Create a new ${noteViewModel.openedNotebook === null ? 'notebook' : 'note'}`}
-                        onClick={noteViewModel.handleCreateButtonClick}
-                    >
-                        <img src={newNoteIcon} alt="" />
-                    </button>
-                }
             </div>
             <nav className='notes-nav'>
+                <section
+                    className='notes-nav-item'
+                    onClick={noteViewModel.handleCreateButtonClick}
+                >
+                    <h3>Create New</h3>
+                    <img src={newNoteIcon} alt="" />
+                </section>
+                {
+                    noteViewModel.isCreateDialogOpen &&
+                    <form
+                        id='create-new-item'
+                        className='notes-nav-item create-new-item'
+                        onSubmit={noteViewModel.handleCreateNotebook}>
+                        <input
+                            type="text"
+                            placeholder='Type name here...'
+                            value={noteViewModel.newNotebookName}
+                            onChange={(event) => noteViewModel.setNewNotebookName(event.target.value)}
+                            required
+                            aria-label="Notebook name"
+                        />
+                        {
+                            !noteViewModel.openedNotebook &&
+                            <input
+                                type="color"
+                                value={noteViewModel.newNotebookColor}
+                                onChange={(event) => noteViewModel.setNewNotebookColor(event.target.value)}
+                                aria-label="Notebook color"
+                            />
+                        }
+
+                        <button type="submit">Create</button>
+                    </form>
+                }
+
                 {
                     noteViewModel.openedNotebook === null ?
                         (
@@ -46,7 +71,13 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                                     }}
                                     onClick={() => noteViewModel.handleNotebookClick(notebook.id)}>
                                     <h3>{notebook.name}</h3>
-                                    <p onClick={() => { }}>...</p>
+                                    <button
+                                        className='delete-item-button'
+                                        type="button"
+                                        aria-label={`Delete ${notebook.name}`}
+                                        onClick={(event) => noteViewModel.handleDeleteNotebook(notebook.id, event)}>
+                                        <img src={trashIcon} alt="" />
+                                    </button>
                                 </section>
                             ))
                         ) :
@@ -56,25 +87,18 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
                                     key={note.id}
                                     onClick={() => noteViewModel.handleNoteClick(note.id)}>
                                     <h3>{note.name}</h3>
+                                    <button
+                                        className='delete-item-button'
+                                        type="button"
+                                        aria-label={`Delete ${note.name}`}
+                                        onClick={(event) => noteViewModel.handleDeleteNote(note.id, event)}>
+                                        <img src={trashIcon} alt="" />
+                                    </button>
                                 </section>
                             ))
                         )
                 }
             </nav>
-            {noteViewModel.isCreateDialogOpen && noteViewModel.openedNotebook === null && (
-                <CreateItemDialog
-                    itemType="notebook"
-                    onClose={noteViewModel.handleCloseCreateDialog}
-                    onCreate={noteViewModel.handleCreateNotebook}
-                />
-            )}
-            {noteViewModel.isCreateDialogOpen && noteViewModel.openedNotebook !== null && (
-                <CreateItemDialog
-                    itemType="note"
-                    onClose={noteViewModel.handleCloseCreateDialog}
-                    onCreate={noteViewModel.handleCreateNote}
-                />
-            )}
         </div >
     );
 }
