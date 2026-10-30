@@ -15,7 +15,7 @@ export default function NotesNavigation({ viewModel: noteViewModel }: NotesNavig
     return (
         <div className="notes-nav-wrapper">
             <div className='nav-header'>
-                <h2>{noteViewModel.openedNotebook === null ? "Your Notebooks" : "Notes"}</h2>
+                <h1>{noteViewModel.openedNotebook === null ? "Your Notebooks" : "Notes"}</h1>
                 {
                     noteViewModel.openedNotebook !== null &&
                     <div className='back-button'
