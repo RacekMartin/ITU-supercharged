@@ -29,6 +29,7 @@ export default function NoteTextArea({ viewModel: noteViewModel }: NoteTextAreaP
                         <div className="note-toolbar">
                             <input value={noteViewModel.noteName ?? ''}
                                 onChange={(event) => noteViewModel.setNoteName(event.target.value)}
+                                onBlur={noteViewModel.handleSaveNote}
                                 className="note-name-input"
                                 aria-label="Note name"
                                 placeholder='Note name here' />
@@ -63,6 +64,7 @@ export default function NoteTextArea({ viewModel: noteViewModel }: NoteTextAreaP
                                     aria-label="Note content"
                                     value={noteViewModel.notesContent}
                                     onChange={(event) => noteViewModel.setNotesContent(event.target.value)}
+                                    onBlur={noteViewModel.handleSaveNote}
                                 />
                             )}
                         </div>

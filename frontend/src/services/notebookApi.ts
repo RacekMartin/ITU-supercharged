@@ -32,11 +32,11 @@ async function getActiveNotebooks(userId: string): Promise<Notebook[]> {
     return result.data.notebooks;
 }
 
-async function createNotebook(name: string, userId: string): Promise<Notebook> {
+async function createNotebook(name: string, colorHex: string, userId: string): Promise<Notebook> {
     const response = await fetch(baseUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, colorHex: null, userId }),
+        body: JSON.stringify({ name, colorHex, userId }),
     });
 
     if (!response.ok) {
@@ -47,4 +47,13 @@ async function createNotebook(name: string, userId: string): Promise<Notebook> {
     return result.data.notebook;
 }
 
-export default { getActiveNotebooks, createNotebook };
+async function deleteNotebook(notebookId: string): Promise<void> {
+    const response = await fetch(`${baseUrl}/${encodeURIComponent(notebookId)}`, {
+        method: 'DELETE',
+    });
+    if (!response.ok) {
+        throw new ApiError('Unable to delete notebook.', response.status);
+    }
+}
+
+export default { getActiveNotebooks, createNotebook, deleteNotebook };
