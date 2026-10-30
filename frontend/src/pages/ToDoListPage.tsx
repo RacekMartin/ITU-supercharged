@@ -1,6 +1,7 @@
 // author : Adam Ivan (xivanad00)
-import "./ToDoListPage.css";
+import "../css/ToDoListPage.css";
 import { useState, useMemo } from "react";
+import Navigation from "../components/Navigation";
 
 // --- MODEL ---
 type Task = {
@@ -183,7 +184,8 @@ export function TaskDashboard() {
   } = useTaskViewModel(mockTasks, mockCategories);
 
   return (
-    <main className="todo-page">
+    <div className="todo-page">
+      <Navigation />
       <Sidebar
         sections={sections}
         activeSection={activeSection}
@@ -201,7 +203,7 @@ export function TaskDashboard() {
         onUpdateTask={updateTask}
         onUpdateCategory={updateCategory}
       />
-    </main>
+    </div>
   );
 }
 

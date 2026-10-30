@@ -11,11 +11,19 @@ body,
   background-color: #182b30;
 }
 
+#root {
+  display: flex;
+  flex-direction: row;
+}
+
 /* === Layout & Grid Containers === */
 .todo-page {
-  display: grid;
-  grid-template-columns: 200px 1fr 300px;
-  height: 100vh;
+  display: flex;
+  flex-direction: row;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
   background-color: #182b30;
   color: #f8fafc;
   margin: 0;
@@ -23,6 +31,7 @@ body,
 }
 
 .sidebar-column {
+  flex: 0 0 15%;
   border-right: 2px solid #164346;
   padding: 1.5rem;
   display: flex;
@@ -32,12 +41,14 @@ body,
 }
 
 .task-list-column {
+  flex: 1;
   border-right: 2px solid #164346;
   padding: 1.5rem;
   overflow-y: auto;
 }
 
 .task-detail-column {
+  flex: 0 0 20%;
   padding: 1.5rem;
   overflow-y: auto;
   overflow-x: hidden;
@@ -66,7 +77,9 @@ body,
 
 /* === Task List Components === */
 .task-list-title {
+  font-size: 1.5rem;
   margin-top: 0;
+  margin-bottom: 1rem;
   text-align: center;
 }
 
@@ -79,7 +92,8 @@ body,
   color: #f8fafc;
   font-family: inherit;
   font-size: 1rem;
-  padding: 0.5rem 0 1rem 0;
+  padding: 0.75rem 0 0.75rem 0;
+  margin-bottom: 1rem;
   cursor: pointer;
   transition: box-shadow 0.2s ease-in-out;
 }
