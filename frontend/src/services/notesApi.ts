@@ -54,7 +54,7 @@ async function createNote(
 
 async function updateNote(
   noteId: string,
-  data: Pick<Note, "name" | "content">,
+  data: Partial<Pick<Note, "name" | "content">>,
 ): Promise<Note> {
   const response = await fetch(`${baseUrl}/${encodeURIComponent(noteId)}`, {
     method: "PATCH",

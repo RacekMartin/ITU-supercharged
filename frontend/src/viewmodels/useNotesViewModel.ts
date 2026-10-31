@@ -20,10 +20,14 @@ export default function useNotesViewModel() {
   const [noteOpened, setNoteOpened] = useState(false);
   const [noteName, setNoteNameState] = useState<string | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<
+    { type: "notebook"; item: Notebook } | { type: "note"; item: Note } | null
+  >(null);
   const [newNotebookName, setNewNotebookName] = useState("");
   const [newNoteName, setNewNoteName] = useState("");
   const [newNotebookColor, setNewNotebookColor] = useState("#164346");
+  const [editName, setEditName] = useState("");
+  const [editNotebookColor, setEditNotebookColor] = useState("#164346");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const userId = sessionStorage.getItem("userId");
 
@@ -159,27 +163,6 @@ export default function useNotesViewModel() {
   const handleCloseCreateDialog = () => {
     setIsCreateDialogOpen(false);
   };
-
-  useEffect(() => {
-    if (!isCreateDialogOpen) {
-      return;
-    }
-
-    const handleClickOutsideCreateDialog = (event: globalThis.MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element) || !target.closest("#create-new-item")) {
-        setIsCreateDialogOpen(false);
-      }
-    };
-
-    document.addEventListener("click", handleClickOutsideCreateDialog, true);
-    return () =>
-      document.removeEventListener(
-        "click",
-        handleClickOutsideCreateDialog,
-        true,
-      );
-  }, [isCreateDialogOpen]);
 
   const handleCreateNotebook = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -335,12 +318,73 @@ export default function useNotesViewModel() {
     setErrorMessage(null);
   };
 
-  const handleEditButtonClick = async () => {
-    setIsEditDialogOpen(true);
+  const handleEditNotebookButtonClick = (
+    notebook: Notebook,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.stopPropagation();
+    setEditingItem({ type: "notebook", item: notebook });
+    setEditName(notebook.name);
+    setEditNotebookColor(notebook.colorHex ?? "#164346");
   };
 
-  const handleEditNotebook = async () => {
+  const handleEditNoteButtonClick = (
+    note: Note,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.stopPropagation();
+    setEditingItem({ type: "note", item: note });
+    setEditName(note.name);
+  };
 
+  const handleCloseEditDialog = () => {
+    setEditingItem(null);
+  };
+
+  const handleEditItem = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const name = editName.trim();
+    if (!name || editingItem === null) {
+      return;
+    }
+
+    try {
+      if (editingItem.type === "notebook") {
+        const updatedNotebook = await notebookApi.updateNotebook(
+          editingItem.item.id,
+          { name, colorHex: editNotebookColor },
+        );
+        setNotebooks((currentNotebooks) =>
+          currentNotebooks.map((notebook) =>
+            notebook.id === updatedNotebook.id ? updatedNotebook : notebook,
+          ),
+        );
+      } else {
+        const updatedNote = await notesApi.updateNote(editingItem.item.id, {
+          name,
+        });
+        setNotes((currentNotes) =>
+          currentNotes.map((note) =>
+            note.id === updatedNote.id ? updatedNote : note,
+          ),
+        );
+        setNavContent((currentContent) =>
+          currentContent.map((item) =>
+            "parentId" in item && item.id === updatedNote.id
+              ? updatedNote
+              : item,
+          ),
+        );
+      }
+
+      setEditingItem(null);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to update item.",
+      );
+    }
   };
 
   const handleCreateNote = async (event: FormEvent<HTMLFormElement>) => {
@@ -423,15 +467,22 @@ export default function useNotesViewModel() {
     handleDeleteNotebook,
     handleCreateNote,
     handleSaveNote,
-    handleEditButtonClick,
+    handleEditNotebookButtonClick,
+    handleEditNoteButtonClick,
+    handleEditItem,
+    handleCloseEditDialog,
     isCreateDialogOpen,
-    isEditDialogOpen,
+    editingItem,
     newNotebookName,
     setNewNotebookName,
     newNoteName,
     setNewNoteName,
     newNotebookColor,
     setNewNotebookColor,
+    editName,
+    setEditName,
+    editNotebookColor,
+    setEditNotebookColor,
     openedNotebook,
     noteOpened,
     noteName,

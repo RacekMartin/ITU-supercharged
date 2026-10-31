@@ -8,20 +8,6 @@ type ErrorPopupProps = {
 const CLOSE_ERROR_TIME_SEC = 5000;
 
 export default function ErrorPopup({ errorMsg }: ErrorPopupProps) {
-  useEffect(() => {
-    const popup = document.getElementById("error");
-    if (!popup) {
-      return;
-    }
-    popup.style.display = "block";
-
-    // after every re-render wait for CLOSE_ERROR_TIME_SEC and then clsoe
-    // the error popup automatically
-    setTimeout(() => {
-      onClose();
-    }, CLOSE_ERROR_TIME_SEC);
-  });
-
   const onClose = () => {
     const popup = document.getElementById("error");
     if (!popup) {
@@ -29,6 +15,19 @@ export default function ErrorPopup({ errorMsg }: ErrorPopupProps) {
     }
     popup.style.display = "none";
   };
+
+  useEffect(() => {
+    const popup = document.getElementById("error");
+    if (!popup) {
+      return;
+    }
+
+    popup.style.display = "block";
+    const timeoutId = window.setTimeout(() => {
+      popup.style.display = "none";
+    }, CLOSE_ERROR_TIME_SEC);
+    return () => window.clearTimeout(timeoutId);
+  }, [errorMsg]);
 
   return (
     <div id="error" className="error-popup">

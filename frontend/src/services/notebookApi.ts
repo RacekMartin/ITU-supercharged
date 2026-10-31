@@ -53,6 +53,23 @@ async function createNotebook(
   return result.data.notebook;
 }
 
+async function updateNotebook(
+  notebookId: string,
+  data: Pick<Notebook, "name" | "colorHex">,
+): Promise<Notebook> {
+  const response = await fetch(`${baseUrl}/${encodeURIComponent(notebookId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new ApiError("Unable to update notebook.", response.status);
+  }
+
+  const result = (await response.json()) as NotebookResponse;
+  return result.data.notebook;
+}
+
 async function deleteNotebook(notebookId: string): Promise<void> {
   const response = await fetch(`${baseUrl}/${encodeURIComponent(notebookId)}`, {
     method: "DELETE",
@@ -62,4 +79,9 @@ async function deleteNotebook(notebookId: string): Promise<void> {
   }
 }
 
-export default { getActiveNotebooks, createNotebook, deleteNotebook };
+export default {
+  getActiveNotebooks,
+  createNotebook,
+  updateNotebook,
+  deleteNotebook,
+};
