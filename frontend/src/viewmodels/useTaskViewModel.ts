@@ -137,7 +137,11 @@ export function useTaskViewModel(userId: string) {
         };
 
         setTasks((prev) => [...prev, newTaskViewData]);
-        selectTask(createdTask.id);
+        setSelectedTaskId(createdTask.id);
+
+        // Manually override the draft states to clear out the previous task's text
+        setDraftTaskName(createdTask.name);
+        setDraftTaskDesc(createdTask.description || "");
       }
     } catch (error) {
       console.error("Failed to create task", error);
