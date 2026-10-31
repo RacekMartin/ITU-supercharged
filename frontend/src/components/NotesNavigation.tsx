@@ -4,6 +4,7 @@ import "../css/NotesNavigation.css";
 import backArrow from "../assets/back-return.svg";
 import newNoteIcon from "../assets/new-notebook-icon-badge.png";
 import trashIcon from "../assets/trash-icon-lines.svg";
+import editIcon from "../assets/edit-icon.svg";
 import type { NotesViewModel } from "../viewmodels/useNotesViewModel";
 // other
 
@@ -93,18 +94,20 @@ export default function NotesNavigation({
 
         {noteViewModel.openedNotebook === null
           ? noteViewModel.notebooks.map((notebook) => (
-              // render notebooks - no notebooks opened right now
-              <section
-                className="notes-nav-item"
-                key={notebook.id}
-                style={{
-                  backgroundColor: notebook.colorHex ?? "transparent",
-                }}
-                onClick={() => noteViewModel.handleNotebookClick(notebook.id)}
-              >
-                <h3>{notebook.name}</h3>
+            // render notebooks - no notebooks opened right now
+            <section
+              className="notes-nav-item"
+              key={notebook.id}
+              style={{
+                backgroundColor: notebook.colorHex ?? "transparent",
+              }}
+            >
+              <div className="notes-nav-item-content">
+                <h3
+                  onClick={() => noteViewModel.handleNotebookClick(notebook.id)}
+                >{notebook.name}</h3>
                 <button
-                  className="delete-item-button"
+                  className="nav-item-action"
                   type="button"
                   aria-label={`Delete ${notebook.name}`}
                   onClick={(event) =>
@@ -113,28 +116,87 @@ export default function NotesNavigation({
                 >
                   <img src={trashIcon} alt="" />
                 </button>
-              </section>
-            ))
-          : noteViewModel.navContent.map((note) => (
-              // notebook opened - render its direct child notes
-              <section
-                className="notes-nav-item"
-                key={note.id}
-                onClick={() => noteViewModel.handleNoteClick(note.id)}
-              >
-                <h3>{note.name}</h3>
                 <button
-                  className="delete-item-button"
+                  className="nav-item-action"
                   type="button"
-                  aria-label={`Delete ${note.name}`}
-                  onClick={(event) =>
-                    noteViewModel.handleDeleteNote(note.id, event)
-                  }
+                  aria-label={`Edit ${notebook.name}`}
+                  onClick={noteViewModel.handleEditButtonClick}
                 >
-                  <img src={trashIcon} alt="" />
+                  <img src={editIcon} alt="" />
                 </button>
-              </section>
-            ))}
+              </div>
+              {noteViewModel.isEditDialogOpen && (
+                <form
+                  id="create-new-item"
+                  className="notes-nav-item create-new-item"
+                  onSubmit={(event) => {
+                    if (noteViewModel.openedNotebook !== null) {
+                      noteViewModel.handleCreateNote(event);
+                    } else {
+                      noteViewModel.handleCreateNotebook(event);
+                    }
+                  }}
+                >
+                  <input
+                    type="text"
+                    placeholder={`Type ${noteViewModel.openedNotebook !== null ? "note" : "notebook"} name here...`}
+                    value={
+                      noteViewModel.openedNotebook !== null
+                        ? noteViewModel.newNoteName
+                        : noteViewModel.newNotebookName
+                    }
+                    onChange={(event) => {
+                      if (noteViewModel.openedNotebook !== null) {
+                        noteViewModel.setNewNoteName(event.target.value);
+                      } else {
+                        noteViewModel.setNewNotebookName(event.target.value);
+                      }
+                    }}
+                    required
+                    aria-label={
+                      noteViewModel.openedNotebook !== null
+                        ? "Note name"
+                        : "Notebook name"
+                    }
+                  />
+                  {!noteViewModel.openedNotebook && (
+                    <input
+                      type="color"
+                      value={noteViewModel.newNotebookColor}
+                      onChange={(event) =>
+                        noteViewModel.setNewNotebookColor(event.target.value)
+                      }
+                      aria-label="Notebook color"
+                    />
+                  )}
+                  <div className="dialog-form-buttons">
+                    <button type="submit">Edit</button>
+                    <button>Close</button>
+                  </div>
+                </form>
+              )}
+            </section>
+          ))
+          : noteViewModel.navContent.map((note) => (
+            // notebook opened - render its direct child notes
+            <section
+              className="notes-nav-item"
+              key={note.id}
+              onClick={() => noteViewModel.handleNoteClick(note.id)}
+            >
+              <h3>{note.name}</h3>
+              <button
+                className="delete-item-button"
+                type="button"
+                aria-label={`Delete ${note.name}`}
+                onClick={(event) =>
+                  noteViewModel.handleDeleteNote(note.id, event)
+                }
+              >
+                <img src={trashIcon} alt="" />
+              </button>
+            </section>
+          ))}
       </nav>
     </div>
   );

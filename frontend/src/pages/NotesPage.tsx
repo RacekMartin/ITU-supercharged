@@ -13,11 +13,6 @@ export default function NotesPage() {
       <Navigation />
       <NotesNavigation viewModel={noteViewModel} />
       <NoteTextArea viewModel={noteViewModel} />
-      {noteViewModel.errorMessage && (
-        <div className="notes-status" role="alert">
-          <p>{noteViewModel.errorMessage}</p>
-        </div>
-      )}
     </div>
   );
 }

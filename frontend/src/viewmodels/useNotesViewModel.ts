@@ -20,6 +20,7 @@ export default function useNotesViewModel() {
   const [noteOpened, setNoteOpened] = useState(false);
   const [noteName, setNoteNameState] = useState<string | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [newNotebookName, setNewNotebookName] = useState("");
   const [newNoteName, setNewNoteName] = useState("");
   const [newNotebookColor, setNewNotebookColor] = useState("#164346");
@@ -129,16 +130,16 @@ export default function useNotesViewModel() {
     const parentNote =
       remainingHistory.length > 0
         ? notes.find(
-            (note) => note.id === remainingHistory[remainingHistory.length - 1],
-          )
+          (note) => note.id === remainingHistory[remainingHistory.length - 1],
+        )
         : null;
     const siblingNotes =
       lastClickedNote.parentId === null
         ? notes.filter(
-            (note) =>
-              note.notebookId === lastClickedNote.notebookId &&
-              note.parentId === null,
-          )
+          (note) =>
+            note.notebookId === lastClickedNote.notebookId &&
+            note.parentId === null,
+        )
         : notes.filter((note) => note.parentId === lastClickedNote.parentId);
 
     setHistory(remainingHistory);
@@ -269,21 +270,21 @@ export default function useNotesViewModel() {
       const parentNote =
         remainingHistory.length > 0
           ? (notes.find(
-              (note) =>
-                note.id === remainingHistory[remainingHistory.length - 1],
-            ) ?? null)
+            (note) =>
+              note.id === remainingHistory[remainingHistory.length - 1],
+          ) ?? null)
           : null;
       const updatedNavigation = parentNote
         ? notes.filter(
-            (note) =>
-              note.parentId === parentNote.id && !deletedNoteIds.has(note.id),
-          )
+          (note) =>
+            note.parentId === parentNote.id && !deletedNoteIds.has(note.id),
+        )
         : notes.filter(
-            (note) =>
-              note.notebookId === noteToDelete.notebookId &&
-              note.parentId === null &&
-              !deletedNoteIds.has(note.id),
-          );
+          (note) =>
+            note.notebookId === noteToDelete.notebookId &&
+            note.parentId === null &&
+            !deletedNoteIds.has(note.id),
+        );
 
       setHistory(remainingHistory);
       setNavContent(updatedNavigation);
@@ -332,6 +333,14 @@ export default function useNotesViewModel() {
       setNotesContent("");
     }
     setErrorMessage(null);
+  };
+
+  const handleEditButtonClick = async () => {
+    setIsEditDialogOpen(true);
+  };
+
+  const handleEditNotebook = async () => {
+
   };
 
   const handleCreateNote = async (event: FormEvent<HTMLFormElement>) => {
@@ -414,7 +423,9 @@ export default function useNotesViewModel() {
     handleDeleteNotebook,
     handleCreateNote,
     handleSaveNote,
+    handleEditButtonClick,
     isCreateDialogOpen,
+    isEditDialogOpen,
     newNotebookName,
     setNewNotebookName,
     newNoteName,

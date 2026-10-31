@@ -3,7 +3,7 @@
     border-right: 3px solid var(--accent-color);
     padding: 2rem;
     overflow: hidden;
-    max-width: 17.5rem;
+    max-width: 20rem;
 }
 
 .notes-nav {
@@ -64,14 +64,21 @@ h3 {
 
 .notes-nav-item {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    text-align: center;
-    min-width: 12rem;
-    width: min-content;
     padding: 0.75rem;
     border: 3px solid var(--accent-color);
     border-radius: 8px;
+}
+
+.notes-nav-item-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 12rem;
+    width: fit-content;
     background-color: var(--secondary-bg-color);
     transition: var(--default-transition-time);
 }
@@ -145,10 +152,24 @@ h3 {
     transition: var(--default-transition-time);
 }
 
-/* delete item btn styling */
+/* delete/edit btn in nav item styling */
 
-.delete-item-button {
+.nav-item-action {
     background-color: transparent;
     border: none;
     cursor: pointer;
+    transition: var(--default-transition-time);
+}
+
+.nav-item-action:hover {
+    transform: scale(1.05);
+}
+
+
+/* create/edit dialogs */
+
+.dialog-form-buttons {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
 }
