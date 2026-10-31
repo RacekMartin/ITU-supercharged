@@ -50,8 +50,9 @@ body,
 .task-detail-column {
   flex: 0 0 20%;
   padding: 1.5rem;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* === Sidebar Components === */
@@ -246,7 +247,7 @@ body,
   line-height: 1.5;
   margin: 0;
   width: 100%;
-  min-height: 50%;
+  min-height: 40%;
   outline: none;
   resize: none;
 }
@@ -255,6 +256,10 @@ body,
   margin-top: 2rem;
   border-top: 1px solid #164346;
   padding-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .category-section-title {
@@ -290,6 +295,10 @@ body,
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.5rem;
 }
 
 .category-selector-item {
