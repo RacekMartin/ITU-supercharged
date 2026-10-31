@@ -14,6 +14,13 @@ export const getNote = async (noteId: string): Promise<Note | null> => {
     })
 };
 
+export const getNotesByNotebook = async (notebookId: string): Promise<Note[]> => {
+    return await db.note.findMany({
+        where: { notebookId },
+        orderBy: { name: "asc" }
+    });
+};
+
 export const deleteNote = async (noteId: string): Promise<void> => {
     await db.note.delete({
         where: {
