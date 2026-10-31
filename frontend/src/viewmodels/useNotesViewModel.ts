@@ -440,7 +440,7 @@ export default function useNotesViewModel() {
         currentNotes.map((note) => (note.id === noteId ? updatedNote : note)),
       );
       setNavContent((currentContent) =>
-        currentContent.map((item) =>
+        currentContent.map((item): Notebook | Note =>
           "parentId" in item && item.id === noteId ? updatedNote : item,
         ),
       );
