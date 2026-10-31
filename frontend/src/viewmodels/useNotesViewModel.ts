@@ -429,6 +429,8 @@ export default function useNotesViewModel() {
       return;
     }
 
+    const previousNoteName = notes.find((note) => note.id === noteId)?.name;
+
     try {
       const updatedNote = await notesApi.updateNote(noteId, {
         name: noteName,
@@ -442,6 +444,14 @@ export default function useNotesViewModel() {
           "parentId" in item && item.id === noteId ? updatedNote : item,
         ),
       );
+      if (previousNoteName) {
+        setCurrentPath(
+          currentPath.replace(
+            `${previousNoteName}/`,
+            `${updatedNote.name}/`,
+          ),
+        );
+      }
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
