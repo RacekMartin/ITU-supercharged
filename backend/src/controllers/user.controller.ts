@@ -20,10 +20,8 @@ const register = async (req: Request, res: Response): Promise<void> => {
         const createdUser = await create({ name, email, password });
         res.status(201).send({
             data: {
-                user: {
-                    name: createdUser.name,
-                    email: createdUser.email
-                }
+                id: createdUser.id,
+                name: createdUser.name
             }
         });
     } catch (error) {
