@@ -1,158 +1,13 @@
 // author : Adam Ivan (xivanad00)
 import "../css/ToDoListPage.css";
-import { useState, useMemo } from "react";
 import Navigation from "../components/Navigation";
+import type { Task } from "../models/taskModel.ts";
+import type { Category } from "../models/categoryModel.ts";
+import type { TaskViewData } from "../models/taskViewDataModel.ts";
+import { useTaskViewModel } from "../viewmodels/useTaskViewModel.ts";
+import trashIcon from "../assets/trash-icon-lines.svg";
+import { useState } from "react";
 
-// --- MODEL ---
-type Task = {
-  id: string;
-  name: string;
-  description: string | null;
-  isImportant: boolean;
-  isCompleted: boolean;
-  deadline: Date | null;
-  categoryId: string | null;
-};
-
-type Category = {
-  id: string;
-  name: string;
-  colorHex: string | null;
-  timeSpentSec: number;
-  userId: string;
-};
-
-const mockCategories: Category[] = [
-  {
-    id: "cat1",
-    name: "ISS",
-    colorHex: "#c2410c",
-    timeSpentSec: 0,
-    userId: "user1",
-  },
-  {
-    id: "cat2",
-    name: "Math",
-    colorHex: "#2563eb",
-    timeSpentSec: 0,
-    userId: "user1",
-  },
-];
-
-const mockTasks: Task[] = [
-  {
-    id: "1",
-    name: "Submit report",
-    description: null,
-    isImportant: true,
-    isCompleted: false,
-    deadline: new Date("2026-10-23T10:00:00"),
-    categoryId: "cat1",
-  },
-  {
-    id: "2",
-    name: "Update database",
-    description: null,
-    isImportant: false,
-    isCompleted: false,
-    deadline: new Date("2026-10-24T10:00:00"),
-    categoryId: null,
-  },
-  {
-    id: "3",
-    name: "Plan sprint",
-    description: null,
-    isImportant: false,
-    isCompleted: false,
-    deadline: new Date("2026-10-29T10:00:00"),
-    categoryId: "cat2",
-  },
-  {
-    id: "4",
-    name: "Unscheduled task",
-    description: null,
-    isImportant: false,
-    isCompleted: true,
-    deadline: null,
-    categoryId: null,
-  },
-];
-
-// --- VIEWMODEL ---
-function useTaskViewModel(initialTasks: Task[], initialCategories: Category[]) {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [activeSection, setActiveSection] = useState<string>("All");
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const sections = ["All", "Today", "Tomorrow", "Next 7 Days"];
-
-  const updateTask = (id: string, updates: Partial<Task>) => {
-    setTasks((prevTasks) =>
-      prevTasks.map((t) => (t.id === id ? { ...t, ...updates } : t)),
-    );
-  };
-
-  const updateCategory = (id: string, updates: Partial<Category>) => {
-    setCategories((prevCats) =>
-      prevCats.map((c) => (c.id === id ? { ...c, ...updates } : c)),
-    );
-  };
-
-  const processedTasks = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayTime = today.getTime();
-
-    return tasks
-      .filter((task) => {
-        if (activeSection === "All") return true;
-        if (!task.deadline) return false;
-
-        const taskDate = new Date(task.deadline);
-        taskDate.setHours(0, 0, 0, 0);
-
-        const diffTime = taskDate.getTime() - today.getTime();
-        const diffDays = Math.round(diffTime / (1000 * 3600 * 24));
-
-        const isOverdue = diffDays < 0 && !task.isCompleted;
-
-        if (activeSection === "Today") return diffDays === 0 || isOverdue;
-        if (activeSection === "Tomorrow") return diffDays === 1;
-        if (activeSection === "Next 7 Days")
-          return (diffDays >= 0 && diffDays <= 7) || isOverdue;
-
-        return false;
-      })
-      .sort((a, b) => {
-        if (!a.deadline) return 1;
-        if (!b.deadline) return -1;
-        return a.deadline.getTime() - b.deadline.getTime();
-      })
-      .map((task) => ({
-        ...task,
-        isOverdue: task.deadline
-          ? task.deadline.getTime() < todayTime && !task.isCompleted
-          : false,
-        category: categories.find((c) => c.id === task.categoryId) || null,
-      }));
-  }, [tasks, categories, activeSection]);
-
-  const selectedTask = tasks.find((task) => task.id === selectedTaskId) || null;
-
-  return {
-    sections,
-    activeSection,
-    setActiveSection,
-    processedTasks,
-    selectedTask,
-    setSelectedTaskId,
-    updateTask,
-    categories,
-    updateCategory,
-  };
-}
-
-// --- VIEW ---
 function getContrastColor(hexColor: string | null): string {
   if (!hexColor) return "#ffffff"; // Default text color if no background color is provided
 
@@ -171,37 +26,62 @@ function getContrastColor(hexColor: string | null): string {
 }
 
 export function TaskDashboard() {
+  const currentUserId = sessionStorage.getItem("userId");
+
   const {
     sections,
     activeSection,
     setActiveSection,
     processedTasks,
     selectedTask,
-    setSelectedTaskId,
+    selectTask,
+    draftTaskName,
+    setDraftTaskName,
+    draftTaskDesc,
+    setDraftTaskDesc,
+    handleSaveTaskDetails,
+    createTask,
     updateTask,
+    deleteTask,
     categories,
+    createCategory,
     updateCategory,
-  } = useTaskViewModel(mockTasks, mockCategories);
+    deleteCategory,
+  } = useTaskViewModel(currentUserId ?? "");
+
+  if (!currentUserId) {
+    return <div className="todo-page">Please log in to view your tasks.</div>;
+  }
 
   return (
     <div className="todo-page">
       <Navigation />
       <Sidebar
         sections={sections}
+        /*categories={categories}*/
         activeSection={activeSection}
         onSectionSelect={setActiveSection}
       />
       <TaskList
         section={activeSection}
         tasks={processedTasks}
-        onTaskSelect={setSelectedTaskId}
+        onTaskSelect={selectTask}
+        onCreateTask={createTask}
         onUpdateTask={updateTask}
       />
       <TaskDetail
         selectedTask={selectedTask}
         categories={categories}
         onUpdateTask={updateTask}
+        onDeleteTask={deleteTask}
+        draftTaskName={draftTaskName}
+        setDraftTaskName={setDraftTaskName}
+        draftTaskDesc={draftTaskDesc}
+        setDraftTaskDesc={setDraftTaskDesc}
+        onSaveTaskDetails={handleSaveTaskDetails}
+        onCreateCategory={createCategory}
         onUpdateCategory={updateCategory}
+        onDeleteCategory={deleteCategory}
       />
     </div>
   );
@@ -231,24 +111,26 @@ function Sidebar({
   );
 }
 
-type TaskViewData = Task & { isOverdue: boolean; category: Category | null };
-
 function TaskList({
   section,
   tasks,
   onTaskSelect,
+  onCreateTask,
   onUpdateTask,
 }: {
   section: string;
   tasks: TaskViewData[];
   onTaskSelect: (id: string) => void;
+  onCreateTask: () => void;
   onUpdateTask: (id: string, updates: Partial<Task>) => void;
 }) {
   return (
     <section className="task-list-column">
       <h2 className="task-list-title">{section}</h2>
 
-      <button className="add-task-button">Add new task...</button>
+      <button className="add-task-button" onClick={onCreateTask}>
+        Add new task...
+      </button>
 
       <ul className="todo-list">
         {tasks.map((task) => (
@@ -299,12 +181,28 @@ function TaskDetail({
   selectedTask,
   categories,
   onUpdateTask,
+  onDeleteTask,
+  draftTaskName,
+  setDraftTaskName,
+  draftTaskDesc,
+  setDraftTaskDesc,
+  onSaveTaskDetails,
+  onCreateCategory,
   onUpdateCategory,
+  onDeleteCategory,
 }: {
   selectedTask: Task | null;
   categories: Category[];
   onUpdateTask: (id: string, updates: Partial<Task>) => void;
+  onDeleteTask: (id: string) => void;
+  draftTaskName: string;
+  setDraftTaskName: (name: string) => void;
+  draftTaskDesc: string;
+  setDraftTaskDesc: (desc: string) => void;
+  onSaveTaskDetails: () => void;
+  onCreateCategory: () => void;
   onUpdateCategory: (id: string, updates: Partial<Category>) => void;
+  onDeleteCategory: (id: string) => void;
 }) {
   if (!selectedTask) {
     return <section className="task-detail-column"></section>;
@@ -318,15 +216,24 @@ function TaskDetail({
 
   return (
     <section className="task-detail-column task-detail-content">
-      <input
-        type="datetime-local"
-        className="task-detail-date-input"
-        value={formatForInput(selectedTask.deadline)}
-        onChange={(e) => {
-          const newDate = e.target.value ? new Date(e.target.value) : null;
-          onUpdateTask(selectedTask.id, { deadline: newDate });
-        }}
-      />
+      <div className="task-detail-top-bar">
+        <input
+          type="datetime-local"
+          className="task-detail-date-input"
+          value={formatForInput(selectedTask.deadline)}
+          onChange={(e) => {
+            const newDate = e.target.value ? new Date(e.target.value) : null;
+            onUpdateTask(selectedTask.id, { deadline: newDate });
+          }}
+        />
+        <button
+          className="task-delete-button"
+          onClick={() => onDeleteTask(selectedTask.id)}
+          title="Delete task"
+        >
+          <img src={trashIcon} alt="Delete" className="task-delete-icon" />
+        </button>
+      </div>
 
       <div className="task-detail-header">
         <input
@@ -340,20 +247,18 @@ function TaskDetail({
         <input
           type="text"
           className="task-detail-title-input"
-          value={selectedTask.name}
-          onChange={(e) =>
-            onUpdateTask(selectedTask.id, { name: e.target.value })
-          }
+          value={draftTaskName}
+          onChange={(e) => setDraftTaskName(e.target.value)}
+          onBlur={onSaveTaskDetails}
           placeholder="Task title"
         />
       </div>
 
       <textarea
         className="task-detail-desc-input"
-        value={selectedTask.description || ""}
-        onChange={(e) =>
-          onUpdateTask(selectedTask.id, { description: e.target.value })
-        }
+        value={draftTaskDesc}
+        onChange={(e) => setDraftTaskDesc(e.target.value)}
+        onBlur={onSaveTaskDetails}
         placeholder="Add a description..."
       />
 
@@ -363,7 +268,9 @@ function TaskDetail({
         onSelectCategory={(categoryId) =>
           onUpdateTask(selectedTask.id, { categoryId })
         }
+        onCreateCategory={onCreateCategory}
         onUpdateCategory={onUpdateCategory}
+        onDeleteCategory={onDeleteCategory}
       />
     </section>
   );
@@ -373,61 +280,111 @@ function CategorySelectionList({
   categories,
   selectedCategoryId,
   onSelectCategory,
+  onCreateCategory,
   onUpdateCategory,
+  onDeleteCategory,
 }: {
   categories: Category[];
   selectedCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
+  onCreateCategory: () => void;
   onUpdateCategory: (id: string, updates: Partial<Category>) => void;
+  onDeleteCategory: (id: string) => void;
 }) {
   return (
     <div className="task-detail-categories">
       <h4 className="category-section-title">Category</h4>
-      <div className="category-list">
-        {categories.map((category) => {
-          const isSelected = selectedCategoryId === category.id;
-          const baseColor = category.colorHex || "#475569";
-          const textColor = isSelected
-            ? getContrastColor(baseColor)
-            : "#f8fafc";
 
-          return (
-            <div
-              key={category.id}
-              className="category-selector-item"
-              style={{
-                backgroundColor: isSelected ? baseColor : "transparent",
-                borderColor: baseColor,
-                color: textColor,
-              }}
-              onClick={() => onSelectCategory(isSelected ? null : category.id)}
-            >
-              <input
-                type="text"
-                className="category-name-input"
-                value={category.name}
-                onChange={(e) =>
-                  onUpdateCategory(category.id, { name: e.target.value })
-                }
-                onClick={(e) => e.stopPropagation()}
-                placeholder="Category Name"
-              />
-              <label
-                className="category-color-picker"
-                onClick={(e) => e.stopPropagation()}
-              >
-                ⚙
-                <input
-                  type="color"
-                  value={baseColor}
-                  onChange={(e) =>
-                    onUpdateCategory(category.id, { colorHex: e.target.value })
-                  }
-                />
-              </label>
-            </div>
-          );
-        })}
+      <button className="category-create-button" onClick={onCreateCategory}>
+        Create Category
+      </button>
+
+      <div className="category-list">
+        {categories.map((category) => (
+          <CategoryItem
+            key={category.id}
+            category={category}
+            isSelected={selectedCategoryId === category.id}
+            onSelectCategory={onSelectCategory}
+            onUpdateCategory={onUpdateCategory}
+            onDeleteCategory={onDeleteCategory}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CategoryItem({
+  category,
+  isSelected,
+  onSelectCategory,
+  onUpdateCategory,
+  onDeleteCategory,
+}: {
+  category: Category;
+  isSelected: boolean;
+  onSelectCategory: (categoryId: string | null) => void;
+  onUpdateCategory: (id: string, updates: Partial<Category>) => void;
+  onDeleteCategory: (id: string) => void;
+}) {
+  // Local state isolates the typing so the global list doesn't re-render
+  const [localName, setLocalName] = useState(category.name);
+
+  const baseColor = category.colorHex || "#475569";
+  const textColor = isSelected ? getContrastColor(baseColor) : "#f8fafc";
+
+  return (
+    <div
+      className="category-selector-item"
+      style={{
+        backgroundColor: isSelected ? baseColor : "transparent",
+        borderColor: baseColor,
+        color: textColor,
+      }}
+      onClick={() => onSelectCategory(isSelected ? null : category.id)}
+    >
+      <input
+        type="text"
+        className="category-name-input"
+        value={localName}
+        onChange={(e) => setLocalName(e.target.value)}
+        onBlur={() => {
+          if (localName !== category.name && localName.trim() !== "") {
+            // Save to backend when clicking away
+            onUpdateCategory(category.id, { name: localName });
+          } else if (localName.trim() === "") {
+            // Revert visually if left blank
+            setLocalName(category.name);
+          }
+        }}
+        onClick={(e) => e.stopPropagation()}
+        placeholder="Category Name"
+      />
+      <div className="category-actions-container">
+        <label
+          className="category-color-picker"
+          onClick={(e) => e.stopPropagation()}
+        >
+          ⚙
+          <input
+            type="color"
+            value={baseColor}
+            onChange={(e) =>
+              onUpdateCategory(category.id, { colorHex: e.target.value })
+            }
+          />
+        </label>
+        <button
+          className="category-delete-button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDeleteCategory(category.id);
+          }}
+          title="Delete category"
+        >
+          <img src={trashIcon} alt="Delete" className="task-delete-icon" />
+        </button>
       </div>
     </div>
   );
