@@ -145,6 +145,7 @@ function Sidebar({
           {categories.map((category) => {
             const isSelected = selectedCategoryFilters.includes(category.id);
             const baseColor = category.colorHex || "#475569";
+            const timeText = formatTimeSpent(category.timeSpentSec);
             const textColor = isSelected
               ? getContrastColor(baseColor)
               : "#f8fafc";
@@ -160,7 +161,18 @@ function Sidebar({
                   color: textColor,
                 }}
               >
-                {category.name}
+                <span>{category.name}</span>
+                {timeText && (
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "0.75rem",
+                      opacity: 0.8,
+                    }}
+                  >
+                    Time focused: {timeText}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -168,6 +180,18 @@ function Sidebar({
       </div>
     </aside>
   );
+}
+
+function formatTimeSpent(seconds: number | undefined | null): string | null {
+  if (!seconds || seconds <= 0) return "< 1m";
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+
+  if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m`;
+  if (hours > 0) return `${hours}h`;
+  if (minutes > 0) return `${minutes}m`;
+  return "< 1m";
 }
 
 function TaskList({
