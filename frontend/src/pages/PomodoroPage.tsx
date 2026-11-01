@@ -23,6 +23,8 @@ export default function PomodoroPage() {
           phase={vm.phase}
           focusTime={vm.focusText}
           breakTime={vm.breakText}
+          isPaused={vm.isPaused}
+          onPause={vm.togglePause}
           onBreak={vm.startBreak}
           onContinue={vm.finishBreak}
         />
@@ -44,7 +46,7 @@ export default function PomodoroPage() {
 
         {vm.phase === "break" && (
           <span className="session-note" onClick={vm.togglePanel}>
-            +50 min ➜ {categoryName}
+            {vm.lastSessionText} ➜ {categoryName}
           </span>
         )}
       </main>
@@ -65,9 +67,13 @@ export default function PomodoroPage() {
 
         <div className="settings-panel-content">
           <TimerSettings
-            focusTime={vm.focusText}
-            breakTime={vm.breakText}
-            locked={vm.phase === "focus"}
+            focusMinutes={vm.focusMinutes}
+            breakMinutes={vm.breakMinutes}
+            focusOptions={vm.focusOptions}
+            breakOptions={vm.breakOptions}
+            locked={vm.phase !== "idle"}
+            onFocusChange={vm.changeFocusMinutes}
+            onBreakChange={vm.changeBreakMinutes}
           />
           <Stats stats={vm.timeStats} />
           <CategoryPicker

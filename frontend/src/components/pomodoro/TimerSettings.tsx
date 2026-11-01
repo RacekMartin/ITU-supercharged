@@ -1,36 +1,62 @@
 // Martin Raček, xracekm00
 
 interface TimerSettingsProps {
-  focusTime: string;
-  breakTime: string;
+  focusMinutes: number;
+  breakMinutes: number;
+  focusOptions: number[];
+  breakOptions: number[];
   locked: boolean;
+  onFocusChange: (value: string) => void;
+  onBreakChange: (value: string) => void;
 }
 
 export default function TimerSettings({
-  focusTime,
-  breakTime,
+  focusMinutes,
+  breakMinutes,
+  focusOptions,
+  breakOptions,
   locked,
+  onFocusChange,
+  onBreakChange,
 }: TimerSettingsProps) {
   return (
     <section className="settings-panel-section">
       <div className="settings-row">
         <span className="settings-label">Study: </span>
-        <input
-          type="text"
-          className="settings-input"
-          defaultValue={focusTime}
-          disabled={locked}
-        />
+        <div className="settings-field">
+          <select
+            className="settings-input"
+            value={focusMinutes}
+            disabled={locked}
+            onChange={(e) => onFocusChange(e.target.value)}
+          >
+            {focusOptions.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes}
+              </option>
+            ))}
+          </select>
+          <span className="settings-unit">min</span>
+        </div>
       </div>
 
       <div className="settings-row">
         <span className="settings-label">Break: </span>
-        <input
-          type="text"
-          className="settings-input"
-          defaultValue={breakTime}
-          disabled={locked}
-        />
+        <div className="settings-field">
+          <select
+            className="settings-input"
+            value={breakMinutes}
+            disabled={locked}
+            onChange={(e) => onBreakChange(e.target.value)}
+          >
+            {breakOptions.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes}
+              </option>
+            ))}
+          </select>
+          <span className="settings-unit">min</span>
+        </div>
       </div>
     </section>
   );

@@ -6,6 +6,8 @@ interface TimerCircleProps {
   phase: Phase;
   focusTime: string;
   breakTime: string;
+  isPaused: boolean;
+  onPause: () => void;
   onBreak: () => void;
   onContinue: () => void;
 }
@@ -14,6 +16,8 @@ export default function TimerCircle({
   phase,
   focusTime,
   breakTime,
+  isPaused,
+  onPause,
   onBreak,
   onContinue,
 }: TimerCircleProps) {
@@ -41,7 +45,9 @@ export default function TimerCircle({
 
       {phase === "focus" && (
         <div className="timer-buttons">
-          <button className="btn-small">Pause</button>
+          <button className="btn-small" onClick={onPause}>
+            {isPaused ? "Resume" : "Pause"}
+          </button>
           <button className="btn-small" onClick={onBreak}>
             Break
           </button>

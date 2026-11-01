@@ -54,6 +54,7 @@
   font-size: 4.5rem;
   font-weight: 300;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .timer-section-small .timer-label {
@@ -202,10 +203,11 @@
 }
 
 .settings-input {
-  width: 10rem;
+  width: 6rem;
   height: 2.2rem;
   font-size: 1.5rem;
   text-align: center;
+  color: var(--main-font-color);
 
   border: none;
   border-radius: 12px;
@@ -214,6 +216,19 @@
 
 .settings-input:disabled {
   opacity: 0.5;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-unit {
+  font-size: 1.25rem;
+  font-weight: bold;
 }
 
 /*********** Time Spent Stats ***********/
