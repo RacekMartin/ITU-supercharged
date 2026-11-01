@@ -32,6 +32,10 @@ export function TaskDashboard() {
     sections,
     activeSection,
     setActiveSection,
+    selectedCategoryFilters,
+    toggleCategoryFilter,
+    isImportantFilter,
+    setIsImportantFilter,
     processedTasks,
     selectedTask,
     selectTask,
@@ -58,9 +62,13 @@ export function TaskDashboard() {
       <Navigation />
       <Sidebar
         sections={sections}
-        /*categories={categories}*/
         activeSection={activeSection}
         onSectionSelect={setActiveSection}
+        categories={categories}
+        selectedCategoryFilters={selectedCategoryFilters}
+        onToggleCategoryFilter={toggleCategoryFilter}
+        isImportantFilter={isImportantFilter}
+        onToggleImportant={() => setIsImportantFilter(!isImportantFilter)}
       />
       <TaskList
         section={activeSection}
@@ -91,10 +99,20 @@ function Sidebar({
   sections,
   activeSection,
   onSectionSelect,
+  categories,
+  selectedCategoryFilters,
+  onToggleCategoryFilter,
+  isImportantFilter,
+  onToggleImportant,
 }: {
   sections: string[];
   activeSection: string;
   onSectionSelect: (cat: string) => void;
+  categories: Category[];
+  selectedCategoryFilters: string[];
+  onToggleCategoryFilter: (categoryId: string) => void;
+  isImportantFilter: boolean;
+  onToggleImportant: () => void;
 }) {
   return (
     <aside className="sidebar-column">
@@ -107,6 +125,47 @@ function Sidebar({
           {section}
         </button>
       ))}
+      <div className="sidebar-line"></div>
+
+      <button
+        className={`category-button ${isImportantFilter ? "selected-category-button" : ""}`}
+        onClick={onToggleImportant}
+        style={{
+          borderColor: "#eab308",
+          backgroundColor: isImportantFilter ? "#eab308" : "transparent",
+          color: isImportantFilter ? "#000000" : "#f8fafc",
+        }}
+      >
+        ★ Important
+      </button>
+
+      <div className="sidebar-bottom-section">
+        <h4 className="category-section-title">Categories</h4>
+        <div className="sidebar-categories-container">
+          {categories.map((category) => {
+            const isSelected = selectedCategoryFilters.includes(category.id);
+            const baseColor = category.colorHex || "#475569";
+            const textColor = isSelected
+              ? getContrastColor(baseColor)
+              : "#f8fafc";
+
+            return (
+              <button
+                key={category.id}
+                className={`category-button ${isSelected ? "selected-category-button" : ""}`}
+                onClick={() => onToggleCategoryFilter(category.id)}
+                style={{
+                  borderColor: baseColor,
+                  backgroundColor: isSelected ? baseColor : "transparent",
+                  color: textColor,
+                }}
+              >
+                {category.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </aside>
   );
 }
@@ -162,6 +221,17 @@ function TaskList({
                 {task.category.name}
               </span>
             )}
+
+            <button
+              className={`important-toggle-button ${task.isImportant ? "important-active" : "important-inactive"}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onUpdateTask(task.id, { isImportant: !task.isImportant });
+              }}
+              title={task.isImportant ? "Remove Important" : "Make Important"}
+            >
+              {task.isImportant ? "★" : "☆"}
+            </button>
 
             {task.deadline && (
               <span
@@ -301,7 +371,7 @@ function CategorySelectionList({
 
       <div className="category-list">
         {categories.map((category) => (
-          <CategoryItem
+          <CategoryItemDetail
             key={category.id}
             category={category}
             isSelected={selectedCategoryId === category.id}
@@ -315,7 +385,7 @@ function CategorySelectionList({
   );
 }
 
-function CategoryItem({
+function CategoryItemDetail({
   category,
   isSelected,
   onSelectCategory,

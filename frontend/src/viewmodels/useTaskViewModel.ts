@@ -7,6 +7,11 @@ export function useTaskViewModel(userId: string) {
   const [tasks, setTasks] = useState<TaskViewData[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeSection, setActiveSection] = useState<string>("All");
+  const [selectedCategoryFilters, setSelectedCategoryFilters] = useState<
+    string[]
+  >([]);
+  const [isImportantFilter, setIsImportantFilter] = useState<boolean>(false);
+
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [draftTaskName, setDraftTaskName] = useState("");
   const [draftTaskDesc, setDraftTaskDesc] = useState("");
@@ -25,15 +30,22 @@ export function useTaskViewModel(userId: string) {
       .catch(console.error);
   }, [userId]);
 
-  // Fetch tasks dynamically based on the active section/category filter
+  // Fetch tasks dynamically based on all active filters
   useEffect(() => {
     if (!userId) return;
-    const isCategory = categories.some((c) => c.id === activeSection);
-    const queryParam = isCategory
-      ? `categoryId=${activeSection}`
-      : `section=${activeSection}`;
 
-    fetch(`${API_BASE}/task/${userId}?${queryParam}`)
+    const params = new URLSearchParams();
+    params.append("section", activeSection);
+
+    if (selectedCategoryFilters.length > 0) {
+      params.append("categoryIds", selectedCategoryFilters.join(","));
+    }
+
+    if (isImportantFilter) {
+      params.append("isImportant", "true");
+    }
+
+    fetch(`${API_BASE}/task/${userId}?${params.toString()}`)
       .then((res) => res.json())
       .then((json) => {
         if (json.data?.tasks) {
@@ -53,7 +65,21 @@ export function useTaskViewModel(userId: string) {
         }
       })
       .catch(console.error);
-  }, [userId, activeSection, categories]);
+  }, [
+    userId,
+    activeSection,
+    selectedCategoryFilters,
+    isImportantFilter,
+    categories,
+  ]);
+
+  const toggleCategoryFilter = (categoryId: string) => {
+    setSelectedCategoryFilters((prev) =>
+      prev.includes(categoryId)
+        ? prev.filter((id) => id !== categoryId)
+        : [...prev, categoryId],
+    );
+  };
 
   // Replaces direct calls to setSelectedTaskId
   const selectTask = (id: string | null) => {
@@ -275,6 +301,10 @@ export function useTaskViewModel(userId: string) {
     sections,
     activeSection,
     setActiveSection,
+    selectedCategoryFilters,
+    toggleCategoryFilter,
+    isImportantFilter,
+    setIsImportantFilter,
     processedTasks: tasks,
     selectedTask,
     selectTask,

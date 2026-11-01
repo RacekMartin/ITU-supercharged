@@ -37,7 +37,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .task-list-column {
@@ -56,6 +56,8 @@ body,
 }
 
 /* === Sidebar Components === */
+
+/* both category and section buttons */
 .category-button {
   padding: 0.75rem 1rem;
   border: 1px solid #c2410c;
@@ -74,6 +76,30 @@ body,
   background-color: #7b241e;
   color: white;
   cursor: pointer;
+}
+
+.sidebar-line {
+  border-top: 1px solid #164346;
+  margin: 0.5rem 0;
+}
+
+.sidebar-bottom-section {
+  margin-top: auto;
+  border-top: 1px solid #164346;
+  padding-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 55%;
+}
+
+.sidebar-categories-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  min-height: 0;
 }
 
 /* === Task List Components === */
@@ -141,17 +167,39 @@ body,
   font-weight: 500;
 }
 
+.important-toggle-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  margin-left: auto;
+  padding: 0;
+  transition: transform 0.1s ease-in-out;
+}
+
+.important-toggle-button:hover {
+  transform: scale(1.15);
+}
+
+.important-active {
+  color: #eab308;
+}
+
+.important-inactive {
+  color: #64748b;
+}
+
 .task-date {
   font-size: 0.9rem;
   color: #cbd5e1;
-  margin-left: auto;
+  margin-left: 0.5rem;
 }
 
 .task-date-overdue {
   font-size: 0.9rem;
   color: #ef4444;
   font-weight: bold;
-  margin-left: auto;
+  margin-left: 0.5rem;
 }
 
 /* === Task Detail Components === */
@@ -371,7 +419,7 @@ body,
   border: none;
   font-size: 1.25rem;
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
+  padding: 0 0 0 0.5rem;
   border-radius: 4px;
   opacity: 0.7;
 }
