@@ -6,7 +6,7 @@ import type { Category } from "../models/categoryModel.ts";
 import type { TaskViewData } from "../models/taskViewDataModel.ts";
 import { useTaskViewModel } from "../viewmodels/useTaskViewModel.ts";
 import trashIcon from "../assets/trash-icon-lines.svg";
-import { useState } from "react";
+import { CategorySelectionList } from "../components/CategorySelectionList.tsx";
 
 function getContrastColor(hexColor: string | null): string {
   if (!hexColor) return "#ffffff"; // Default text color if no background color is provided
@@ -161,13 +161,20 @@ function Sidebar({
                   color: textColor,
                 }}
               >
-                <span>{category.name}</span>
+                <span
+                  style={{
+                    color: "inherit",
+                  }}
+                >
+                  {category.name}
+                </span>
                 {timeText && (
                   <span
                     style={{
                       display: "block",
                       fontSize: "0.75rem",
                       opacity: 0.8,
+                      color: "inherit",
                     }}
                   >
                     Time focused: {timeText}
@@ -376,119 +383,5 @@ function TaskDetail({
         onDeleteCategory={onDeleteCategory}
       />
     </section>
-  );
-}
-
-function CategorySelectionList({
-  categories,
-  selectedCategoryId,
-  onSelectCategory,
-  onCreateCategory,
-  onUpdateCategory,
-  onDeleteCategory,
-}: {
-  categories: Category[];
-  selectedCategoryId: string | null;
-  onSelectCategory: (categoryId: string | null) => void;
-  onCreateCategory: () => void;
-  onUpdateCategory: (id: string, updates: Partial<Category>) => void;
-  onDeleteCategory: (id: string) => void;
-}) {
-  return (
-    <div className="task-detail-categories">
-      <h4 className="category-section-title">Category</h4>
-
-      <button className="category-create-button" onClick={onCreateCategory}>
-        Create Category
-      </button>
-
-      <div className="category-list">
-        {categories.map((category) => (
-          <CategoryItemDetail
-            key={category.id}
-            category={category}
-            isSelected={selectedCategoryId === category.id}
-            onSelectCategory={onSelectCategory}
-            onUpdateCategory={onUpdateCategory}
-            onDeleteCategory={onDeleteCategory}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CategoryItemDetail({
-  category,
-  isSelected,
-  onSelectCategory,
-  onUpdateCategory,
-  onDeleteCategory,
-}: {
-  category: Category;
-  isSelected: boolean;
-  onSelectCategory: (categoryId: string | null) => void;
-  onUpdateCategory: (id: string, updates: Partial<Category>) => void;
-  onDeleteCategory: (id: string) => void;
-}) {
-  // Local state isolates the typing so the global list doesn't re-render
-  const [localName, setLocalName] = useState(category.name);
-
-  const baseColor = category.colorHex || "#475569";
-  const textColor = isSelected ? getContrastColor(baseColor) : "#f8fafc";
-
-  return (
-    <div
-      className="category-selector-item"
-      style={{
-        backgroundColor: isSelected ? baseColor : "transparent",
-        borderColor: baseColor,
-        color: textColor,
-      }}
-      onClick={() => onSelectCategory(isSelected ? null : category.id)}
-    >
-      <input
-        type="text"
-        className="category-name-input"
-        value={localName}
-        onChange={(e) => setLocalName(e.target.value)}
-        onBlur={() => {
-          if (localName !== category.name && localName.trim() !== "") {
-            // Save to backend when clicking away
-            onUpdateCategory(category.id, { name: localName });
-          } else if (localName.trim() === "") {
-            // Revert visually if left blank
-            setLocalName(category.name);
-          }
-        }}
-        onClick={(e) => e.stopPropagation()}
-        placeholder="Category Name"
-      />
-      <div className="category-actions-container">
-        <label
-          className="category-color-picker"
-          onClick={(e) => e.stopPropagation()}
-        >
-          ⚙
-          <input
-            type="color"
-            value={baseColor}
-            onChange={(e) =>
-              onUpdateCategory(category.id, { colorHex: e.target.value })
-            }
-          />
-        </label>
-        <button
-          className="category-delete-button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDeleteCategory(category.id);
-          }}
-          title="Delete category"
-        >
-          <img src={trashIcon} alt="Delete" className="task-delete-icon" />
-        </button>
-      </div>
-    </div>
   );
 }
