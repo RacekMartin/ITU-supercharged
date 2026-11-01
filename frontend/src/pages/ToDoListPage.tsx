@@ -275,7 +275,16 @@ function TaskDetail({
   onDeleteCategory: (id: string) => void;
 }) {
   if (!selectedTask) {
-    return <section className="task-detail-column"></section>;
+    return (
+      <section className="task-detail-column">
+        <div className="task-detail-placeholder">
+          <p>
+            <b>You don't have any task selected right now.</b>
+          </p>
+          <p>You can find them in the task list in the middle :)</p>
+        </div>
+      </section>
+    );
   }
 
   const formatForInput = (date: Date | null) => {

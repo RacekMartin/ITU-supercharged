@@ -203,6 +203,17 @@ body,
 }
 
 /* === Task Detail Components === */
+.task-detail-placeholder {
+  margin: auto;
+  width: clamp(15rem, 7%, 18rem);
+  padding: 2rem;
+  border: 3px solid #164346;
+  border-radius: 16px;
+  background-color: #182b30;
+  box-shadow: 0px 0px 10px #164346;
+  text-align: center;
+}
+
 .task-detail-content {
   background-color: #182b30;
   color: #f8fafc;
