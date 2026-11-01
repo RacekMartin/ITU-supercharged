@@ -5,4 +5,5 @@ export interface Category {
   name: string;
   colorHex: string | null;
   timeSpentSec: number;
+  lastStudiedAt: string | null;
 }
