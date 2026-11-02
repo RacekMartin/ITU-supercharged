@@ -7,6 +7,8 @@ type OpenedNotebookInfo = {
   notebookName: string;
 };
 
+// TODO: change the data fetching logic so only neccesary data is fetched for each action regarding notes and notebooks 
+
 export default function useNotesViewModel() {
   const [currentPath, setCurrentPath] = useState("");
   const [preview, setPreview] = useState(true);
@@ -31,6 +33,7 @@ export default function useNotesViewModel() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const userId = sessionStorage.getItem("userId");
 
+  // only fetch the data if the view is still opened 
   useEffect(() => {
     if (!userId) {
       return;
@@ -46,7 +49,7 @@ export default function useNotesViewModel() {
         }
       })
       .catch((error: unknown) => {
-        if (isCurrent) {
+        if (isCurrent) { // no need to show the error if the view was changed
           setErrorMessage(
             error instanceof Error
               ? error.message
@@ -55,16 +58,16 @@ export default function useNotesViewModel() {
         }
       });
 
-    return () => {
+    return () => { // useEffect cleanup call, after the view is switched this function is called immediately after switching
       isCurrent = false;
     };
   }, [userId]);
 
-  const setNoteName = (name: string | null) => {
+  const setNoteName = (name: string | null) => { //! useless wrapper - can just be setNoteName in the useState itself
     setNoteNameState(name);
   };
 
-  const setNotesContent = (content: string) => {
+  const setNotesContent = (content: string) => { //! useless wrapper - can just be setNoteName in the useState itself
     setNotesContentState(content);
   };
 
@@ -165,7 +168,7 @@ export default function useNotesViewModel() {
   };
 
   const handleCreateNotebook = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+    event.preventDefault(); 
 
     const name = newNotebookName.trim();
     if (!name) {
