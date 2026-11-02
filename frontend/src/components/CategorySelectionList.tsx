@@ -1,5 +1,8 @@
-import "../css/ToDoListPage.css";
-import type { Category } from "../models/categoryModel.ts";
+/*Author: Adam Ivan, xivanad00 */
+/*Note by xracekm00: I added isLocked which is required in pomodoro page*/
+
+import "../css/CategorySelectionList.css";
+import type { Category } from "../models/categoryModel";
 import trashIcon from "../assets/trash-icon-lines.svg";
 import { useState } from "react";
 
@@ -28,6 +31,7 @@ export function CategorySelectionList({
   onCreateCategory,
   onUpdateCategory,
   onDeleteCategory,
+  isLocked = false,
 }: {
   categories: Category[];
   selectedCategoryId: string | null;
@@ -35,6 +39,7 @@ export function CategorySelectionList({
   onCreateCategory: () => void;
   onUpdateCategory: (id: string, updates: Partial<Category>) => void;
   onDeleteCategory: (id: string) => void;
+  isLocked?: boolean;
 }) {
   return (
     <div className="task-detail-categories">
@@ -50,6 +55,7 @@ export function CategorySelectionList({
             key={category.id}
             category={category}
             isSelected={selectedCategoryId === category.id}
+            isLocked={isLocked}
             onSelectCategory={onSelectCategory}
             onUpdateCategory={onUpdateCategory}
             onDeleteCategory={onDeleteCategory}
@@ -66,12 +72,14 @@ function CategoryItemDetail({
   onSelectCategory,
   onUpdateCategory,
   onDeleteCategory,
+  isLocked
 }: {
   category: Category;
   isSelected: boolean;
   onSelectCategory: (categoryId: string | null) => void;
   onUpdateCategory: (id: string, updates: Partial<Category>) => void;
   onDeleteCategory: (id: string) => void;
+  isLocked: boolean;
 }) {
   // Local state isolates the typing so the global list doesn't re-render
   const [localName, setLocalName] = useState(category.name);
@@ -93,6 +101,7 @@ function CategoryItemDetail({
         type="text"
         className="category-name-input"
         value={localName}
+        readOnly={isLocked}
         onChange={(e) => setLocalName(e.target.value)}
         onBlur={() => {
           if (localName !== category.name && localName.trim() !== "") {
@@ -108,13 +117,14 @@ function CategoryItemDetail({
       />
       <div className="category-actions-container">
         <label
-          className="category-color-picker"
+          className={isLocked ? "category-color-picker category-control-locked" : "category-color-picker"}
           onClick={(e) => e.stopPropagation()}
         >
           ⚙
           <input
             type="color"
             value={baseColor}
+            disabled={isLocked}
             onChange={(e) =>
               onUpdateCategory(category.id, { colorHex: e.target.value })
             }
@@ -122,6 +132,7 @@ function CategoryItemDetail({
         </label>
         <button
           className="category-delete-button"
+          disabled={isLocked}
           onClick={(e) => {
             e.stopPropagation();
             onDeleteCategory(category.id);

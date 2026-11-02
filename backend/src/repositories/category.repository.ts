@@ -40,6 +40,6 @@ export const addTimeSpent = async (
 ): Promise<Category> => {
   return await db.category.update({
     where: { id: categoryId },
-    data: { timeSpentSec: { increment: seconds }, lastStudietAt: new Date() },
+    data: { timeSpentSec: { increment: seconds }, lastStudiedAt: new Date() },
   });
 };

@@ -1,7 +1,8 @@
 // Martin Raček, xracekm00
 
 import { useEffect, useState } from "react";
-import type { Category } from "../models/category";
+import type { Category } from "../models/categoryModel";
+import categoryApi from "../services/categoryApi";
 
 export type Phase = "idle" | "break" | "focus";
 
@@ -13,6 +14,12 @@ const TICK_MS = 250;
 // Study and break session time options in minutes
 const FOCUS_OPTIONS = createMinuteOptions(5, 120, 5);
 const BREAK_OPTIONS = createMinuteOptions(5, 30, 5);
+// Number of categories shown in stats chart
+const STATS_LIMIT = 5;
+// How long an error message stays visible
+const ERROR_TIME_MS = 3000;
+// Time label is hidden in stats chart for categorries with less than 15 min of focus
+const MIN_LABEL_SEC = 15 * 60;
 
 // Data for one row in stats bar chart
 export interface TimeStat {
@@ -55,15 +62,7 @@ export function formatClock(totalSec: number): string {
   return minutesStr + ":" + secondsStr;
 }
 
-/**
- * Calculates how many seconds are left until the time parameter is reached
- *
- * This function is used every TICK_MS miliseconds.
- * When invoked after the pomodoro has ended, returns 0.
- *
- * @param endTime
- * @returns
- */
+// Calculates how many seconds are left until the time parameter is reached
 function secondsLeftUntil(endTime: number): number {
   if (endTime <= Date.now()) {
     return 0;
@@ -73,16 +72,18 @@ function secondsLeftUntil(endTime: number): number {
   return Math.ceil(msLeft / 1000);
 }
 
-// TEMPORARY
-const MOCK_CATEGORIES: Category[] = [
-  { id: "1", name: "ISA", colorHex: "#7A3EF0", timeSpentSec: 3600 },
-  { id: "2", name: "IIS", colorHex: "#E85D75", timeSpentSec: 10800 },
-  { id: "3", name: "ITU", colorHex: "#38BFA7", timeSpentSec: 12000 },
-  { id: "4", name: "IMS", colorHex: "#131429", timeSpentSec: 5400 },
-  { id: "5", name: "IMP", colorHex: "#c1a506", timeSpentSec: 2700 },
-];
+function lastStudiedAtMs(category: Category): number {
+  if (category.lastStudiedAt === null) {
+    return 0;
+  }
 
-export function usePomodoroViewModel() {
+  const dateFormat = new Date(category.lastStudiedAt);
+  const msFormat = dateFormat.getTime();
+
+  return msFormat;
+}
+
+export function usePomodoroViewModel(userId: string) {
   // View will be re-rendered when change of these values occures
   const [phase, setPhase] = useState<Phase>("idle");
   const [isPanelOpen, setIsPanelOpen] = useState(true);
@@ -97,8 +98,9 @@ export function usePomodoroViewModel() {
   const [remainingSec, setRemainingSec] = useState<number>(DEFAULT_FOCUS_SEC);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [lastSessionSec, setLastSessionSec] = useState<number>(0);
-
-  const categories = MOCK_CATEGORIES;
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState<string>("");
 
   // While active updates time of pomodoro timer
   useEffect(() => {
@@ -124,12 +126,49 @@ export function usePomodoroViewModel() {
     } else if (phase === "break") {
       finishBreak();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remainingSec, endTime, phase]);
+
+  // Loads users categories when page is opend
+  useEffect(() => {
+    if (userId === "") {
+      return;
+    }
+
+    async function loadCategories() {
+      try {
+        const loaded = await categoryApi.getCategories(userId);
+        setCategories(loaded);
+      } catch {
+        setErrorMessage("Unable to load categories.");
+      }
+    }
+
+    loadCategories();
+  }, [userId]);
+
+  // Hide error message after specified time since pomodoro uses effect hook constantly
+  useEffect(() => {
+    if (errorMessage === null) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setErrorMessage(null);
+    }, ERROR_TIME_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [errorMessage]);
 
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
   );
+
+  const filteredCategories = categories.filter((category) => {
+    const catName = category.name.toLowerCase();
+    const searchValue = searchText.trim().toLowerCase();
+
+    return catName.includes(searchValue);
+  });
 
   const focusText = formatClock(
     phase === "focus" ? remainingSec : focusDurationSec,
@@ -145,20 +184,28 @@ export function usePomodoroViewModel() {
   const focusMinutes = focusDurationSec / 60;
   const breakMinutes = breakDurationSec / 60;
 
+  const recentCategories = categories
+    .filter((category) => category.lastStudiedAt !== null)
+    .sort((a, b) => lastStudiedAtMs(b) - lastStudiedAtMs(a))
+    .slice(0, STATS_LIMIT);
+
   // Category stat column size depends on time spent
   let maxSec = 1;
-  for (const category of categories) {
+  for (const category of recentCategories) {
     if (category.timeSpentSec > maxSec) {
       maxSec = category.timeSpentSec;
     }
   }
 
-  const timeStats: TimeStat[] = categories.map((category) => ({
+  const timeStats: TimeStat[] = recentCategories.map((category) => ({
     id: category.id,
     name: category.name,
     colorHex: category.colorHex ?? "#182b30",
     percent: (category.timeSpentSec / maxSec) * 100,
-    label: formatDuration(category.timeSpentSec),
+    label:
+      category.timeSpentSec < MIN_LABEL_SEC
+        ? ""
+        : formatDuration(category.timeSpentSec),
   }));
 
   // Actions invoked by pomodoro view
@@ -170,16 +217,8 @@ export function usePomodoroViewModel() {
     setIsPanelOpen(true);
   }
 
-  function selectCategory(id: string) {
-    setSelectedCategoryId(selectedCategoryId === id ? null : id);
-  }
-
-  // TEMP
-  function logCatTimePatch(seconds: number) {
-    if (selectedCategoryId === null || seconds <= 0) {
-      return;
-    }
-    console.log("TODO save", seconds, "s to", selectedCategoryId);
+  function selectCategory(categoryId: string | null) {
+    setSelectedCategoryId(categoryId);
   }
 
   function startFocus() {
@@ -212,7 +251,7 @@ export function usePomodoroViewModel() {
   function startBreak() {
     const studiedSec = focusDurationSec - remainingSec;
     setLastSessionSec(studiedSec);
-    logCatTimePatch(studiedSec);
+    saveStudiedTime(studiedSec);
 
     setPhase("break");
     setIsPaused(false);
@@ -247,10 +286,82 @@ export function usePomodoroViewModel() {
     setBreakDurationSec(minutes * 60);
   }
 
+  function changeSearchText(text: string) {
+    setSearchText(text);
+  }
+
+  function replaceCategory(updated: Category) {
+    setCategories((previousCategories) =>
+      previousCategories.map((category) =>
+        category.id === updated.id ? updated : category,
+      ),
+    );
+  }
+
+  async function saveStudiedTime(seconds: number) {
+    if (selectedCategoryId === null || seconds <= 0) {
+      return;
+    }
+
+    try {
+      const updated = await categoryApi.addTimeSpent(
+        selectedCategoryId,
+        seconds,
+      );
+      replaceCategory(updated);
+    } catch {
+      setErrorMessage("Unable to save studied time.");
+    }
+  }
+
+  async function createCategory() {
+    try {
+      const newCat = await categoryApi.createCategory(
+        "New category",
+        "#164346",
+        userId,
+      );
+      setCategories((previous) => [newCat, ...previous]);
+      setSelectedCategoryId(newCat.id);
+    } catch {
+      setErrorMessage("Unable to create category");
+    }
+  }
+
+  async function updateCategory(
+    categoryId: string,
+    updates: Partial<Category>,
+  ) {
+    try {
+      const updated = await categoryApi.updateCategory(categoryId, updates);
+      replaceCategory(updated);
+    } catch {
+      setErrorMessage("Unable to update category");
+    }
+  }
+
+  async function deleteCategory(categoryId: string) {
+    if (phase === "focus") {
+      setErrorMessage("Categories cannot be deleted during a focus session");
+      return;
+    }
+
+    try {
+      await categoryApi.deleteCategory(categoryId);
+      setCategories((previous) =>
+        previous.filter((category) => category.id !== categoryId),
+      );
+      if (selectedCategoryId === categoryId) {
+        setSelectedCategoryId(null);
+      }
+    } catch {
+      setErrorMessage("Unable to delete category");
+    }
+  }
+
   return {
     phase,
     isPanelOpen,
-    categories,
     selectedCategoryId,
     selectedCategory,
     timeStats,
@@ -271,5 +382,12 @@ export function usePomodoroViewModel() {
     breakOptions: BREAK_OPTIONS,
     changeFocusMinutes,
     changeBreakMinutes,
+    filteredCategories,
+    searchText,
+    errorMessage,
+    changeSearchText,
+    createCategory,
+    updateCategory,
+    deleteCategory,
   };
 }

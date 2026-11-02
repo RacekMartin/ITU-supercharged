@@ -35,14 +35,14 @@ export const handleGetAllUsersActiveNotebooks = async(req: Request<{userId: stri
         const notebooks = await NotebookRepository.getAllUsersActiveNotebooks(req.params.userId);
         res.status(200).send({ data: { notebooks } });
     } catch (error) {
-        res.status(500).send({ data: "Unable to load notebooks" });
+        res.status(500).send({ message: "Unable to load notebooks" });
     }
 }
 
 export const handleGetAllUsersDeletedNotebooks = async(req: Request<{userId: string}>, res: Response): Promise<void> => {
     try {
         const notebooks = await NotebookRepository.getAllUsersDeletedNotebooks(req.params.userId);
-        res.status(200).send({ message: { notebooks } });
+        res.status(200).send({ data: { notebooks } });
     } catch (error) {
         res.status(500).send({ message: "Unable to load notebooks" });
     }
