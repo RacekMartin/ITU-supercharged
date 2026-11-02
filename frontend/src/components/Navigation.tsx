@@ -38,7 +38,7 @@ export default function Navigation() {
         </div>
         <div className="nav-item">
           <img src={useThinIcons ? pomodoroIconThin : pomodoroIcon} alt="" />
-          <Link className="nav-link" to="/notes">
+          <Link className="nav-link" to="/pomodoro">
             Pomodoro
           </Link>
         </div>

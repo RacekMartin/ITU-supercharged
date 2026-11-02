@@ -37,11 +37,12 @@ model Event {
 }
 
 model Category {
-  id           String  @id @default(uuid())
-  name         String  @db.VarChar(50)
-  colorHex     String? @db.VarChar(7)
-  timeSpentSec Int     @default(0)
-
+  id            String  @id @default(uuid())
+  name          String  @db.VarChar(50)
+  colorHex      String? @db.VarChar(7)
+  timeSpentSec  Int     @default(0)
+  lastStudiedAt DateTime? @db.Timestamptz(6)
+  
   userId String
   user   User   @relation(fields: [userId], references: [id])
   tasks  Task[]
