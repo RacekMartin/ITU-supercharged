@@ -6,6 +6,7 @@ import EventForm from "../components/EventForm";
 import { useCalendarViewModel } from "../viewmodels/useCalendarViewModel";
 import { toKey } from "../utils/dateUtils";
 import "../css/CalendarPage.css";
+import Navigation from "../components/Navigation";
 
 const MIN_PCT = 20;
 const MAX_PCT = 50;
@@ -37,55 +38,58 @@ export default function CalendarPage() {
   };
 
   return (
-    <div
-      className="calendar-page"
-      ref={pageRef}
-      style={{ gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)` }}
-    >
-      <CalendarGrid
-        viewDate={vm.viewDate}
-        today={vm.today}
-        selectedDate={vm.selectedDate}
-        eventsByDay={vm.eventsByDay}
-        onChangeMonth={vm.changeMonth}
-        onPickMonth={vm.goToMonth}
-        onToday={vm.goToToday}
-        onSelectDay={vm.selectDay}
-      />
-
+    <div className="calendar-layout">
+      <Navigation />
       <div
-        className="cal-resizer"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize side panel"
-        aria-valuenow={Math.round(sidePct)}
-        aria-valuemin={MIN_PCT}
-        aria-valuemax={MAX_PCT}
-        tabIndex={0}
-        onPointerDown={startResize}
-        onKeyDown={onResizerKey}
-      />
+        className="calendar-page"
+        ref={pageRef}
+        style={{ gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)` }}
+      >
+        <CalendarGrid
+          viewDate={vm.viewDate}
+          today={vm.today}
+          selectedDate={vm.selectedDate}
+          eventsByDay={vm.eventsByDay}
+          onChangeMonth={vm.changeMonth}
+          onPickMonth={vm.goToMonth}
+          onToday={vm.goToToday}
+          onSelectDay={vm.selectDay}
+        />
 
-      <aside className="cal-side">
-        {vm.panel.type === "day" && vm.selectedDate && (
-          <DayPanel
-            key={toKey(vm.selectedDate)}
-            date={vm.selectedDate}
-            events={vm.eventsByDay.get(toKey(vm.selectedDate)) ?? []}
-            onAdd={vm.startNewEvent}
-            onEdit={vm.editEvent}
-          />
-        )}
-        {vm.panel.type === "event" && (
-          <EventForm
-            key={vm.panel.draft.id ?? "new"}
-            initial={vm.panel.draft}
-            onSave={vm.saveEvent}
-            onDelete={vm.deleteEvent}
-            onBack={vm.backToDay}
-          />
-        )}
-      </aside>
+        <div
+          className="cal-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize side panel"
+          aria-valuenow={Math.round(sidePct)}
+          aria-valuemin={MIN_PCT}
+          aria-valuemax={MAX_PCT}
+          tabIndex={0}
+          onPointerDown={startResize}
+          onKeyDown={onResizerKey}
+        />
+
+        <aside className="cal-side">
+          {vm.panel.type === "day" && vm.selectedDate && (
+            <DayPanel
+              key={toKey(vm.selectedDate)}
+              date={vm.selectedDate}
+              events={vm.eventsByDay.get(toKey(vm.selectedDate)) ?? []}
+              onAdd={vm.startNewEvent}
+              onEdit={vm.editEvent}
+            />
+          )}
+          {vm.panel.type === "event" && (
+            <EventForm
+              key={vm.panel.draft.id ?? "new"}
+              initial={vm.panel.draft}
+              onSave={vm.saveEvent}
+              onDelete={vm.deleteEvent}
+              onBack={vm.backToDay}
+            />
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

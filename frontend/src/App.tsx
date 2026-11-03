@@ -14,11 +14,11 @@ function App() {
           <Route path='/login' element={<LoginPage />} />
           <Route path='/register' element={<RegisterPage />} />
           <Route path='/notes' element={<NotesPage />} />
+          <Route path='/calendar' element={<CalendarPage />} />
         </Routes>
       </BrowserRouter>
     </>
   )
 }
-            <Route path='/calendar' element={<CalendarPage />} />
 
 export default App

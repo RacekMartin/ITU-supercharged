@@ -12,8 +12,7 @@
 .calendar-page {
   flex: 1;
   min-width: 0;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   display: grid;
   column-gap: 0;
@@ -44,6 +43,13 @@
   background: var(--cal-bg);
   overflow: hidden;
 }
+.calendar-layout {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.calendar-layout > .nav-wrapper { flex: none; }
 
 .calendar-page button { font: inherit; }
 .calendar-page button:focus-visible,
