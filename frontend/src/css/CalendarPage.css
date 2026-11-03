@@ -59,3 +59,23 @@
   outline-offset: 2px;
 }
 
+.cal-error {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--cal-red);
+  color: var(--cal-text);
+  border-radius: 6px;
+  z-index: 30;
+}
+.cal-error button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}

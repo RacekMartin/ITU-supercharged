@@ -1,26 +1,48 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CalendarEvent } from "../models/calendarModel";
 import type { EventDraft, PanelMode } from "../types/calendarTypes";
+import calendarApi from "../services/calendarApi";
+import { ApiError } from "../errors/errors";
 import { pad, toKey, timeToMinutes } from "../utils/dateUtils";
 
-/**
- * DOCASNY viewmodel: stav je len v pamati a eventy su mock.
- */
-const MOCK: CalendarEvent[] = [
-  { id: "1", title: "Task 1", date: "2026-10-05", start: "01:30", end: "05:00", description: "" },
-  { id: "2", title: "Task 2", date: "2026-10-05", start: "07:00", end: "08:30", description: "" },
-  { id: "3", title: "Task 3", date: "2026-10-05", start: "07:00", end: "09:30", description: "" },
-  { id: "4", title: "Task", date: "2026-10-14", start: "10:00", end: "11:00", description: "" },
-];
+function errorText(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    if (error.statusCode === 400) return "The event data is not valid.";
+    if (error.statusCode === 404) return "This event no longer exists.";
+    if (error.statusCode >= 500) return "Sorry, there was an error on our server.";
+  }
+  return fallback;
+}
 
-export function useCalendarViewModel() {
+export function useCalendarViewModel(userId: string) {
   const today = useMemo(() => new Date(), []);
   const [viewDate, setViewDate] = useState(
     new Date(today.getFullYear(), today.getMonth(), 1)
   );
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [panel, setPanel] = useState<PanelMode>({ type: "empty" });
-  const [events, setEvents] = useState<CalendarEvent[]>(MOCK);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // nacitaj vsetky eventy pouzivatela
+  useEffect(() => {
+    if (!userId) {
+      setErrorMessage("You need to be logged in to see your events.");
+      return;
+    }
+    let cancelled = false;
+    calendarApi
+      .getEvents(userId)
+      .then((loaded) => {
+        if (!cancelled) setEvents(loaded);
+      })
+      .catch((error) => {
+        if (!cancelled) setErrorMessage(errorText(error, "Unable to load events."));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
@@ -35,6 +57,10 @@ export function useCalendarViewModel() {
 
   const changeMonth = useCallback((delta: number) => {
     setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
+  }, []);
+
+  const goToMonth = useCallback((year: number, month: number) => {
+    setViewDate(new Date(year, month, 1));
   }, []);
 
   const goToToday = useCallback(() => {
@@ -72,27 +98,46 @@ export function useCalendarViewModel() {
 
   const backToDay = useCallback(() => setPanel({ type: "day" }), []);
 
-  const goToMonth = useCallback((year: number, month: number) => {
-    setViewDate(new Date(year, month, 1));
+  // Pri chybe zostane formular otvoreny, aby pouzivatel neprisiel o zadane udaje.
+  const saveEvent = useCallback(
+    async (draft: EventDraft) => {
+      if (!userId) {
+        setErrorMessage("You need to be logged in to save events.");
+        return;
+      }
+      try {
+        const saved = draft.id
+          ? await calendarApi.updateEvent(draft as CalendarEvent)
+          : await calendarApi.createEvent(userId, draft);
+
+        setEvents((prev) =>
+          draft.id
+            ? prev.map((e) => (e.id === saved.id ? saved : e))
+            : [...prev, saved]
+        );
+        setPanel({ type: "day" });
+      } catch (error) {
+        setErrorMessage(errorText(error, "Unable to save the event."));
+      }
+    },
+    [userId]
+  );
+
+  const deleteEvent = useCallback(async (id: string) => {
+    try {
+      await calendarApi.deleteEvent(id);
+      setEvents((prev) => prev.filter((e) => e.id !== id));
+      setPanel({ type: "day" });
+    } catch (error) {
+      setErrorMessage(errorText(error, "Unable to delete the event."));
+    }
   }, []);
 
-  const saveEvent = useCallback((draft: EventDraft) => {
-    setEvents((prev) =>
-      draft.id
-        ? prev.map((e) => (e.id === draft.id ? ({ ...draft } as CalendarEvent) : e))
-        : [...prev, { ...draft, id: crypto.randomUUID() }]
-    );
-    setPanel({ type: "day" });
-  }, []);
-
-  const deleteEvent = useCallback((id: string) => {
-    setEvents((prev) => prev.filter((e) => e.id !== id));
-    setPanel({ type: "day" });
-  }, []);
+  const clearError = useCallback(() => setErrorMessage(null), []);
 
   return {
-    today, viewDate, selectedDate, panel, eventsByDay,
+    today, viewDate, selectedDate, panel, eventsByDay, errorMessage,
     changeMonth, goToMonth, goToToday, selectDay,
-    startNewEvent, editEvent, backToDay, saveEvent, deleteEvent,
+    startNewEvent, editEvent, backToDay, saveEvent, deleteEvent, clearError,
   };
 }

@@ -13,7 +13,9 @@ const MAX_PCT = 50;
 const clampPct = (p: number) => Math.min(MAX_PCT, Math.max(MIN_PCT, p));
 
 export default function CalendarPage() {
-  const vm = useCalendarViewModel();
+  const currentUserId = sessionStorage.getItem("userId");
+  const vm = useCalendarViewModel(currentUserId ?? "");
+  //const vm = useCalendarViewModel();
   const [sidePct, setSidePct] = useState(28); // sirka praveho panela v % stranky
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -90,6 +92,12 @@ export default function CalendarPage() {
           )}
         </aside>
       </div>
+      {vm.errorMessage && (
+        <div className="cal-error" role="alert">
+          {vm.errorMessage}
+          <button onClick={vm.clearError} aria-label="Dismiss">✕</button>
+        </div>
+      )}
     </div>
   );
 }
