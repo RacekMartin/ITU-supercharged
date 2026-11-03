@@ -209,7 +209,7 @@ export function useTaskViewModel(userId: string) {
         defaultColor,
         userId,
       );
-      setCategories((prev) => [...prev, createdCategory]);
+      setCategories((prev) => [createdCategory, ...prev]);
     } catch (error) {
       console.error("Failed to create category", error);
     }
