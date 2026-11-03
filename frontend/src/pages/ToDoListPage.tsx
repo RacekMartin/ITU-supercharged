@@ -190,7 +190,7 @@ function Sidebar({
 }
 
 function formatTimeSpent(seconds: number | undefined | null): string | null {
-  if (!seconds || seconds <= 0) return "< 1m";
+  if (!seconds || seconds <= 0) return null;
 
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
