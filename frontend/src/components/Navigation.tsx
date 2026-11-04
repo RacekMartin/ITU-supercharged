@@ -50,7 +50,7 @@ export default function Navigation() {
         </div>
         <div className="nav-item">
           <img src={useThinIcons ? calendarIconThin : calendarIcon} alt="" />
-          <Link className="nav-link" to="/notes">
+          <Link className="nav-link" to="/calendar">
             Calendar
           </Link>
         </div>
