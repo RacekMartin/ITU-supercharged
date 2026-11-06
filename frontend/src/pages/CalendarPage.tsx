@@ -16,7 +16,6 @@ const clampPct = (p: number) => Math.min(MAX_PCT, Math.max(MIN_PCT, p));
 export default function CalendarPage() {
   const currentUserId = sessionStorage.getItem("userId");
   const vm = useCalendarViewModel(currentUserId ?? "");
-  //const vm = useCalendarViewModel();
   const [sidePct, setSidePct] = useState(28); // sirka praveho panela v % stranky
   const pageRef = useRef<HTMLDivElement>(null);
 

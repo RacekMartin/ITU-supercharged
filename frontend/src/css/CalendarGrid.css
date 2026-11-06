@@ -130,7 +130,7 @@
   }
 }
 
-/* uzsi kalendar (< 560 px): nadpis vlavo, tlacidla vpravo, stale v jednom riadku */
+/* uzsi kalendar (< 560 px): nadpis vlavo, tlacidla vpravo */
 @container (max-width: 560px) {
   .cal-header {
     grid-template-columns: 1fr auto;
@@ -147,7 +147,7 @@
   }
 }
 
-/* veľmi úzky kalendár (< 300 px): až teraz pod seba */
+/* veľmi úzky kalendár (< 300 px): nadpis a tlacidla pod seba */
 @container (max-width: 300px) {
   .cal-header {
     grid-template-columns: 1fr;

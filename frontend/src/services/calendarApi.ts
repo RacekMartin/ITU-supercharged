@@ -6,13 +6,12 @@ import { fromKey, pad, toKey } from "../utils/dateUtils";
 
 const baseUrl = "http://localhost:3000/event";
 
-/** Tvar eventu tak, ako ho vracia backend (Prisma model Event). */
 type BackendEvent = {
   id: string;
   name: string;
   description: string | null;
-  dateStart: string; // ISO
-  dateEnd: string | null; // ISO
+  dateStart: string;
+  dateEnd: string | null;
   colorHex: string | null;
   userId: string;
 };
@@ -22,7 +21,6 @@ type EventResponse = { data: { event: BackendEvent } };
 
 const toLocalTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** "2026-10-05" + "07:30" (lokalny cas) -> ISO retazec pre backend */
 function toIso(date: string, time: string): string {
   const [hh, mm] = time.split(":").map(Number);
   const d = fromKey(date);
@@ -30,10 +28,9 @@ function toIso(date: string, time: string): string {
   return d.toISOString();
 }
 
-/** Backend -> tvar, s ktorym pracuje UI */
 function fromBackend(e: BackendEvent): CalendarEvent {
   const start = new Date(e.dateStart);
-  // dateEnd je na backende volitelny; ked chyba, event trva hodinu
+  // dateEnd je na backende volitelny. ked chyba, event trva hodinu
   const end = e.dateEnd
     ? new Date(e.dateEnd)
     : new Date(start.getTime() + 60 * 60 * 1000);
@@ -42,13 +39,12 @@ function fromBackend(e: BackendEvent): CalendarEvent {
     title: e.name,
     date: toKey(start),
     start: toLocalTime(start),
-    // UI zatial nepodporuje eventy cez polnoc -> orezeme na koniec dna
+    // UI zatial nepodporuje eventy cez polnoc
     end: toKey(end) === toKey(start) ? toLocalTime(end) : "23:59",
     description: e.description ?? "",
   };
 }
 
-/** UI -> telo poziadavky pre backend */
 function toBody(draft: EventDraft) {
   return {
     name: draft.title,
@@ -58,7 +54,6 @@ function toBody(draft: EventDraft) {
   };
 }
 
-// Backend zatial nema filter podla mesiaca, nacitaju sa vsetky eventy pouzivatela.
 async function getEvents(userId: string): Promise<CalendarEvent[]> {
   const response = await fetch(`${baseUrl}/${encodeURIComponent(userId)}`);
   if (!response.ok) {

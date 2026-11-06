@@ -100,7 +100,7 @@ export function useCalendarViewModel(userId: string) {
 
   const backToDay = useCallback(() => setPanel({ type: "day" }), []);
 
-  // Pri chybe zostane formular otvoreny, aby pouzivatel neprisiel o zadane udaje.
+  // Pri chybe zostane formular otvoreny, aby pouzivatel neprisiel o zadane udaje
   const saveEvent = useCallback(
     async (draft: EventDraft) => {
       if (!userId) {
