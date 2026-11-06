@@ -1,3 +1,5 @@
+// author Adam Ivan [xivanad00]
+
 export type Task = {
   id: string;
   name: string;
