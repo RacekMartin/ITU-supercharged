@@ -1,33 +1,38 @@
 import { db } from "../../prisma/db";
 import type { Prisma, Task } from "../generated/prisma/client";
 
-export const createTask = async (data: Prisma.TaskCreateInput): Promise<Task> => {
-    return db.task.create({
-        data
-    });
+export const createTask = async (
+  data: Prisma.TaskCreateInput,
+): Promise<Task> => {
+  return db.task.create({
+    data,
+  });
 };
 
 export const deleteTask = async (taskId: string): Promise<void> => {
-    await db.task.delete({
-        where: {
-            id: taskId
-        }
-    })
+  await db.task.delete({
+    where: {
+      id: taskId,
+    },
+  });
 };
 
-export const updateTask = async (taskId: string, data: Prisma.TaskUpdateInput): Promise<Task> => {
-    return await db.task.update({
-        where: {
-            id: taskId
-        },
-        data
-    })
-}
+export const updateTask = async (
+  taskId: string,
+  data: Prisma.TaskUpdateInput,
+): Promise<Task> => {
+  return await db.task.update({
+    where: {
+      id: taskId,
+    },
+    data,
+  });
+};
 
-export const getAllUsersTasks = async (userId: string): Promise<Task[]> => {
-    return db.task.findMany({
-        where: {
-            userId
-        }
-    });
-}
+export const getAllUsersTasks = async (
+  whereClause: Prisma.TaskWhereInput,
+): Promise<Task[]> => {
+  return db.task.findMany({
+    where: whereClause,
+  });
+};

@@ -1,0 +1,162 @@
+/* author: Juraj Cechvala [xcechvj00] */
+.cal-main {
+  container-type: inline-size; /* aby @container nizsie vedel reagovat na sirku kalendara */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 14px 14px;
+  background: var(--cal-bg);
+}
+
+.cal-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.cal-header > .mp {
+  grid-column: 2;
+}
+.cal-nav {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 6px;
+}
+
+.cal-btn {
+  background: var(--cal-red);
+  color: var(--cal-text);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.cal-btn:hover {
+  filter: brightness(1.15);
+}
+.cal-btn--arrow {
+  width: 24px;
+  height: 24px;
+}
+.cal-btn--today {
+  padding: 0 18px;
+  height: 24px;
+  font-size: 0.75rem;
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.cal-weekdays {
+  font-size: 0.75rem;
+  padding: 0 6px 4px;
+}
+.cal-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+
+.cal-cell {
+  container-type: inline-size; /* aby sa dal skryt text taskov v uzkych bunkach */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px 5px;
+  min-height: 0;
+  overflow: hidden;
+  text-align: left;
+  background: var(--cal-cell);
+  color: var(--cal-ink);
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.cal-cell:hover {
+  border-color: var(--cal-teal);
+}
+.cal-cell--outside {
+  background: var(--cal-cell-out);
+}
+.cal-cell--selected {
+  border-color: var(--cal-red);
+}
+
+.cal-daynum {
+  align-self: flex-start;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.75rem;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+.cal-daynum--today {
+  background: var(--cal-red);
+  color: var(--cal-text);
+}
+
+.cal-chip {
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  color: var(--cal-text);
+  background: var(--cal-teal);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-more {
+  height: 4px;
+  flex: none;
+  background: var(--cal-teal);
+  border-radius: 2px;
+}
+
+/* uzka bunka (< 40 px): z tasku ostane len farebny prouzok bez textu */
+@container (max-width: 40px) {
+  .cal-chip {
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+/* uzsi kalendar (< 560 px): nadpis vlavo, tlacidla vpravo, stale v jednom riadku */
+@container (max-width: 560px) {
+  .cal-header {
+    grid-template-columns: 1fr auto;
+  }
+  .cal-header > .mp {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .cal-nav {
+    grid-column: 2;
+  }
+  .mp-trigger {
+    font-size: 1.4rem;
+  }
+}
+
+/* veľmi úzky kalendár (< 300 px): až teraz pod seba */
+@container (max-width: 300px) {
+  .cal-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+  }
+  .cal-header > .mp,
+  .cal-nav {
+    grid-column: 1;
+    justify-self: center;
+  }
+}

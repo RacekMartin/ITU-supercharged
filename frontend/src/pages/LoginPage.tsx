@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 import "../css/AuthenticationPages.css";
 import AuthPageLogo from "../components/AuthPageLogo";
 import ErrorPopup from "../components/ErrorPopup";

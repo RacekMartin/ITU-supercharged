@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 // css
 import "../css/Navigation.css";
 // images
@@ -38,19 +39,19 @@ export default function Navigation() {
         </div>
         <div className="nav-item">
           <img src={useThinIcons ? pomodoroIconThin : pomodoroIcon} alt="" />
-          <Link className="nav-link" to="/notes">
+          <Link className="nav-link" to="/pomodoro">
             Pomodoro
           </Link>
         </div>
         <div className="nav-item">
           <img src={useThinIcons ? todoIconThin : todoIcon} alt="" />
-          <Link className="nav-link" to="/notes">
+          <Link className="nav-link" to="/task">
             To-do List
           </Link>
         </div>
         <div className="nav-item">
           <img src={useThinIcons ? calendarIconThin : calendarIcon} alt="" />
-          <Link className="nav-link" to="/notes">
+          <Link className="nav-link" to="/calendar">
             Calendar
           </Link>
         </div>

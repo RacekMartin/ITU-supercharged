@@ -1,94 +1,96 @@
+/* author: Martin Mezei [xmezeim00] */
+
 /* entire nav element and nav layout */
 
 .nav-wrapper {
-    width: clamp(5rem, 5%, 8rem);
-    height: 100%;
-    background-color: var(--secondary-bg-color);
-    transition: var(--default-transition-time);
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
-    border: 3px solid var(--accent-color);
-    box-shadow: 10px 0px 20px var(--accent-color);
+  width: clamp(5rem, 5%, 8rem);
+  height: 100vh;
+  background-color: var(--secondary-bg-color);
+  transition: var(--default-transition-time);
+  border-top-right-radius: 20px;
+  border-bottom-right-radius: 20px;
+  border: 3px solid var(--accent-color);
+  box-shadow: 10px 0px 20px var(--accent-color);
 }
 
 nav {
-    height: 20%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 2rem 0.5rem;
+  height: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2rem 0.5rem;
 }
 
 /* logo section */
 
 .moto {
-    opacity: 0;
-    text-decoration: none;
-    transition: var(--default-transition-time);
-    text-wrap: nowrap;
+  opacity: 0;
+  text-decoration: none;
+  transition: var(--default-transition-time);
+  text-wrap: nowrap;
 }
 
 .nav-logo-section {
-    width: 100%;
-    display: flex;
-    justify-content: left;
-    align-items: center;
+  width: 100%;
+  display: flex;
+  justify-content: left;
+  align-items: center;
 }
 
 .nav-logo-section img {
-    width: 5rem;
-    height: 5rem;
+  width: 5rem;
+  height: 5rem;
 }
 
 /* breaking line */
 
 .breaking-line {
-    box-shadow: 0px 0px 10px var(--outline-decoration-color);
-    background-color: var(--outline-decoration-color);
-    border: none;
-    height: 0.2rem;
-    width: 100%;
+  box-shadow: 0px 0px 10px var(--outline-decoration-color);
+  background-color: var(--outline-decoration-color);
+  border: none;
+  height: 0.2rem;
+  width: 100%;
 }
 
 /* nav items */
 
 .nav-item {
-    padding: 0.5rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    transition: var(--default-transition-time);
+  padding: 0.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  transition: var(--default-transition-time);
 }
 
 .nav-item img {
-    width: 2.5rem;
-    height: 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .nav-item .nav-link {
-    opacity: 0;
-    text-decoration: none;
-    transition: var(--default-transition-time);
-    text-wrap: nowrap;
+  opacity: 0;
+  text-decoration: none;
+  transition: var(--default-transition-time);
+  text-wrap: nowrap;
 }
 
 /* Nav hover behaviour */
 
 .nav-wrapper:hover {
-    width: 14rem;
+  width: 14rem;
 }
 
 .nav-wrapper:hover .nav-link {
-    font-size: 1.1rem;
-    opacity: 1;
+  font-size: 1.1rem;
+  opacity: 1;
 }
 
 .nav-wrapper:hover .moto {
-    opacity: 1;
+  opacity: 1;
 }
 
 .nav-item:hover {
-    transform: scale(1.05);
-    text-shadow: 0px 0px 1px var(--main-font-color);
+  transform: scale(1.05);
+  text-shadow: 0px 0px 1px var(--main-font-color);
 }

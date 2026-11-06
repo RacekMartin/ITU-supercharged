@@ -1,3 +1,5 @@
+// author: Martin Mezei [xmezeim00]
+
 import "../css/AuthPageLogo.css";
 import logo from "../assets/logo.svg";
 

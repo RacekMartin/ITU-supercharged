@@ -23,6 +23,7 @@ export const handleCreateEvent = async(req: Request, res: Response): Promise<voi
     const start = new Date(dateStart);
     if (!isValidDate(start)) {
         res.status(400).send({ message: "Invalid dateStart" });
+        return;
     }
 
     let end: Date | undefined;
@@ -42,7 +43,7 @@ export const handleCreateEvent = async(req: Request, res: Response): Promise<voi
         name: name,
         description: description,
         dateStart: start,
-        dateEnd: end,
+        dateEnd: end ?? null,
         colorHex: colorHex,
         user: { connect: { id: userId } }
     }
@@ -69,6 +70,13 @@ export const handleUpdateEvent = async(req: Request<{ eventId: string }>, res: R
     const data: Prisma.EventUpdateInput = {
         name: name,
         description: description,
+        /*
+        When these two are not specified, its value is derived from undefined
+        and set to null. This deletes the two attributes with every PATCH request
+        
+        dateStart: dateStart,
+        dateEnd: dateEnd ?? null,
+        */
         colorHex: colorHex
     }
 

@@ -1,0 +1,292 @@
+/* Martin Raček, xracekm00 */
+
+/******************** Pomodoro page ********************/
+.pomodoro-page {
+  display: flex;
+  min-width: 100%;
+  min-height: 100vh;
+}
+
+/******************** Pomodoro timer ********************/
+.timer-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.timer-circle {
+  width: 350px;
+  aspect-ratio: 1;
+  border: 8px solid var(--main-font-color);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  transition: var(--default-transition-time);
+}
+
+.timer-focus {
+  border-color: var(--outline-decoration-color);
+}
+
+.timer-break {
+  border-color: var(--success-decoration-color);
+}
+
+/************ Timer label and displayed time ************/
+.timer-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-label {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.timer-time {
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-section-small .timer-label {
+  font-size: 1.5rem;
+}
+
+.timer-section-small .timer-time {
+  font-size: 3rem;
+}
+
+.timer-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/******************** Buttons ********************/
+
+.btn-primary {
+  padding: 0.75rem 2.5rem;
+  font-size: 2rem;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--bg-decoration-color);
+  cursor: pointer;
+  transition: var(--default-transition-time);
+}
+
+.btn-small {
+  padding: 0.4rem 1rem;
+  font-size: 1.5rem;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--accent-color);
+  cursor: pointer;
+  transition: var(--default-transition-time);
+}
+
+.btn-primary:hover {
+  transform: scale(1.05);
+}
+
+.btn-small:hover {
+  transform: scale(1.05);
+}
+
+/******************** Chosen category labels ********************/
+
+.session-info {
+  opacity: 0.7;
+}
+
+.session-note {
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  background-color: var(--success-decoration-color);
+}
+
+/******************** Settings panel ********************/
+
+.settings-panel {
+  height: 100vh;
+  width: 6rem;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 1rem;
+  overflow-x: hidden;
+  background-color: var(--secondary-bg-color);
+  border: 3px solid var(--accent-color);
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+  box-shadow: -10px 0px 20px var(--accent-color);
+  transition: var(--default-transition-time);
+}
+
+.settings-panel-open {
+  width: 400px;
+}
+
+.settings-panel-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3.5rem;
+  margin-bottom: 2rem;
+}
+
+.settings-panel-toggle {
+  flex-shrink: 0;
+  width: 3rem;
+  aspect-ratio: 1;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  transition: var(--default-transition-time);
+}
+
+.settings-panel-toggle img {
+  width: 2.5rem;
+  aspect-ratio: 1;
+}
+
+.settings-panel-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  text-wrap: nowrap;
+}
+
+.settings-panel-content {
+  flex: 1;
+  min-height: 0;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.settings-panel-section h3 {
+  font-size: 1.75rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+/*********** Settings panel "animation" ***********/
+.settings-panel .settings-panel-title,
+.settings-panel .settings-panel-content {
+  opacity: 0;
+  transition: var(--default-transition-time);
+}
+
+.settings-panel-open .settings-panel-title,
+.settings-panel-open .settings-panel-content {
+  opacity: 1;
+  transition: var(--default-transition-time);
+}
+
+/*********** Timer settings ***********/
+.settings-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0rem;
+}
+
+.settings-label {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.settings-input {
+  width: 6rem;
+  height: 2.2rem;
+  font-size: 1.5rem;
+  text-align: center;
+  color: var(--main-font-color);
+
+  border: none;
+  border-radius: 12px;
+  background-color: var(--main-bg-color);
+}
+
+.settings-input:disabled {
+  opacity: 0.5;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-unit {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/*********** Time Spent Stats ***********/
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stats-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding-left: 0.25rem;
+}
+
+.stats-label {
+  width: 3rem;
+  font-weight: bold;
+}
+
+.stats-bar-area {
+  flex: 1;
+}
+
+.stats-bar {
+  /*width is being set in Stats.tsx based on total time spent percentage*/
+  height: 2rem;
+  padding: 0.2rem;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/************************ Category Picking ***********************/
+
+.category-search {
+  width: 100%;
+  height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--main-bg-color);
+}
+
+.assign-time-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
