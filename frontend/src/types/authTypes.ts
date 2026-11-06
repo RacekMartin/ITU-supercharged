@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 export type RegistrationData = {
   name: string;
   email: string;

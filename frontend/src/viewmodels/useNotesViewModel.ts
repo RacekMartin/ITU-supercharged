@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import notebookApi, { type Notebook } from "../services/notebookApi";
 import notesApi, { type Note } from "../services/notesApi";
@@ -134,16 +135,16 @@ export default function useNotesViewModel() {
     const parentNote =
       remainingHistory.length > 0
         ? notes.find(
-          (note) => note.id === remainingHistory[remainingHistory.length - 1],
-        )
+            (note) => note.id === remainingHistory[remainingHistory.length - 1],
+          )
         : null;
     const siblingNotes =
       lastClickedNote.parentId === null
         ? notes.filter(
-          (note) =>
-            note.notebookId === lastClickedNote.notebookId &&
-            note.parentId === null,
-        )
+            (note) =>
+              note.notebookId === lastClickedNote.notebookId &&
+              note.parentId === null,
+          )
         : notes.filter((note) => note.parentId === lastClickedNote.parentId);
 
     setHistory(remainingHistory);
@@ -253,21 +254,21 @@ export default function useNotesViewModel() {
       const parentNote =
         remainingHistory.length > 0
           ? (notes.find(
-            (note) =>
-              note.id === remainingHistory[remainingHistory.length - 1],
-          ) ?? null)
+              (note) =>
+                note.id === remainingHistory[remainingHistory.length - 1],
+            ) ?? null)
           : null;
       const updatedNavigation = parentNote
         ? notes.filter(
-          (note) =>
-            note.parentId === parentNote.id && !deletedNoteIds.has(note.id),
-        )
+            (note) =>
+              note.parentId === parentNote.id && !deletedNoteIds.has(note.id),
+          )
         : notes.filter(
-          (note) =>
-            note.notebookId === noteToDelete.notebookId &&
-            note.parentId === null &&
-            !deletedNoteIds.has(note.id),
-        );
+            (note) =>
+              note.notebookId === noteToDelete.notebookId &&
+              note.parentId === null &&
+              !deletedNoteIds.has(note.id),
+          );
 
       setHistory(remainingHistory);
       setNavContent(updatedNavigation);
@@ -446,10 +447,7 @@ export default function useNotesViewModel() {
       );
       if (previousNoteName) {
         setCurrentPath(
-          currentPath.replace(
-            `${previousNoteName}/`,
-            `${updatedNote.name}/`,
-          ),
+          currentPath.replace(`${previousNoteName}/`, `${updatedNote.name}/`),
         );
       }
       setErrorMessage(null);

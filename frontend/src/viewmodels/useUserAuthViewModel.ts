@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 import type { RegistrationData, LoginData } from "../types/authTypes";
 import userApi from "../services/userApi";
 import { useState } from "react";

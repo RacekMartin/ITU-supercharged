@@ -1,3 +1,5 @@
+// author: Martin Mezei [xmezeim00]
+
 import { useEffect } from "react";
 import "../css/ErrorPopup.css";
 

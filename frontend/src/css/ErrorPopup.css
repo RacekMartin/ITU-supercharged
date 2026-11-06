@@ -1,3 +1,5 @@
+/* author: Martin Mezei [xmezeim00] */
+
 .error-popup {
   width: clamp(17rem, 20%, 25rem);
   min-height: 5rem;

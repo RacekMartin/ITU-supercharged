@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 import "../css/NotesPage.css";
 
 import Navigation from "../components/Navigation";

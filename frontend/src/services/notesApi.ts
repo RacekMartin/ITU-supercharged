@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
 
 const baseUrl = "http://localhost:3000/note";

@@ -1,3 +1,4 @@
+// author: Martin Mezei [xmezeim00]
 // css
 import "../css/NotesNavigation.css";
 //images
