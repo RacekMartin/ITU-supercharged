@@ -1,184 +1,183 @@
 /* notes nav layout and basic font styling*/
 .notes-nav-wrapper {
-    border-right: 3px solid var(--accent-color);
-    padding: 2rem;
-    overflow: hidden;
-    max-width: 20rem;
+  border-right: 3px solid var(--accent-color);
+  padding: 2rem;
+  overflow: hidden;
+  max-width: 20rem;
 }
 
 .notes-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    height: 85%;
-    overflow: scroll;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  height: 85%;
+  overflow: scroll;
 }
 
-h1 {
-    font-size: 1.75rem;
+.notes-nav-header-title {
+  font-size: 1.75rem;
 }
 
 .current-path {
-    margin-top: 1rem;
-    font-size: 1rem;
-    text-wrap: wrap;
+  margin-top: 1rem;
+  font-size: 1rem;
+  text-wrap: wrap;
 }
 
-h3 {
-    font-size: 1.25rem;
+.notes-nav-item-title {
+  font-size: 1.25rem;
 }
 
 /* nav header */
 .nav-header {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
 }
 
 .back-button {
-    padding: 0.25rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: fit-content;
-    height: fit-content;
-    background-color: var(--secondary-bg-color);
-    border: 2px solid var(--accent-color);
-    border-radius: 8px;
-    transition: var(--default-transition-time);
+  padding: 0.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  height: fit-content;
+  background-color: var(--secondary-bg-color);
+  border: 2px solid var(--accent-color);
+  border-radius: 8px;
+  transition: var(--default-transition-time);
 }
 
 .back-button:hover {
-    cursor: pointer;
-    background-color: var(--accent-color);
-    box-shadow: 0px 0px 10px var(--accent-color);
+  cursor: pointer;
+  background-color: var(--accent-color);
+  box-shadow: 0px 0px 10px var(--accent-color);
 }
 
 .back-button img {
-    width: 1.75rem;
-    height: 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 /* nav item styling */
 
 .notes-nav-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.75rem;
-    border: 3px solid var(--accent-color);
-    border-radius: 8px;
-    background-color: var(--secondary-bg-color);
-    transition: var(--default-transition-time);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 3px solid var(--accent-color);
+  border-radius: 8px;
+  background-color: var(--secondary-bg-color);
+  transition: var(--default-transition-time);
 }
 
 .notes-nav-item-content {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    align-items: center;
-    min-width: 12rem;
-    width: fit-content;
-    transition: var(--default-transition-time);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 12rem;
+  width: fit-content;
+  transition: var(--default-transition-time);
 }
 
 .notes-nav-item:hover {
-    cursor: pointer;
-    background-color: var(--accent-color);
-    box-shadow: 0px 0px 10px var(--accent-color);
+  cursor: pointer;
+  background-color: var(--accent-color);
+  box-shadow: 0px 0px 10px var(--accent-color);
 }
 
 .notes-nav-item img {
-    width: 1.75rem;
-    height: 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
 }
-
 
 /* create new item styling */
 
 .create-new-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .create-new-item input[type="text"] {
-    box-sizing: border-box;
-    width: 100%;
-    height: 40px;
-    padding: 10px 15px;
-    color: white;
-    background-color: var(--main-bg-color);
-    border: 2px solid var(--accent-color);
-    border-radius: 8px;
-    transition: var(--default-transition-time);
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 10px 15px;
+  color: white;
+  background-color: var(--main-bg-color);
+  border: 2px solid var(--accent-color);
+  border-radius: 8px;
+  transition: var(--default-transition-time);
 }
 
 .create-new-item input[type="text"]:hover,
 .create-new-item input[type="text"]:focus {
-    background-color: var(--accent-color);
-    border-color: var(--main-bg-color);
+  background-color: var(--accent-color);
+  border-color: var(--main-bg-color);
 }
 
 .create-new-item input[type="color"] {
-    appearance: none;
-    box-sizing: border-box;
-    width: 100%;
-    height: 2.5rem;
-    padding: 4px;
-    cursor: pointer;
-    background-color: var(--main-bg-color);
-    border: 2px solid var(--accent-color);
-    border-radius: 8px;
-    transition: var(--default-transition-time);
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  padding: 4px;
+  cursor: pointer;
+  background-color: var(--main-bg-color);
+  border: 2px solid var(--accent-color);
+  border-radius: 8px;
+  transition: var(--default-transition-time);
 }
 
 .create-new-item input[type="color"]:hover,
 .create-new-item input[type="color"]:focus {
-    background-color: var(--accent-color);
-    border-color: var(--main-bg-color);
+  background-color: var(--accent-color);
+  border-color: var(--main-bg-color);
 }
 
 .create-new-item button {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.6rem 1rem;
-    cursor: pointer;
-    color: white;
-    background-color: var(--main-bg-color);
-    border: 2px solid var(--accent-color);
-    border-radius: 8px;
-    transition: var(--default-transition-time);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  color: white;
+  background-color: var(--main-bg-color);
+  border: 2px solid var(--accent-color);
+  border-radius: 8px;
+  transition: var(--default-transition-time);
 }
 
 /* delete/edit btn in nav item styling */
 
 .nav-item-action {
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    transition: var(--default-transition-time);
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: var(--default-transition-time);
 }
 
 .nav-item-action:hover {
-    transform: scale(1.05);
+  transform: scale(1.05);
 }
 
 /* create/edit dialogs */
 
 .dialog-form-buttons {
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
 }
 
 .close-button {
-    transition: var(--default-transition-time);
+  transition: var(--default-transition-time);
 }
 
 .close-button:hover {
-    border: 2px solid var(--outline-decoration-color)
+  border: 2px solid var(--outline-decoration-color);
 }
