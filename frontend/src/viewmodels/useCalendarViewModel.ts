@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CalendarEvent } from "../models/calendarModel";
 import type { EventDraft, PanelMode } from "../types/calendarTypes";
@@ -9,7 +10,8 @@ function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
     if (error.statusCode === 400) return "The event data is not valid.";
     if (error.statusCode === 404) return "This event no longer exists.";
-    if (error.statusCode >= 500) return "Sorry, there was an error on our server.";
+    if (error.statusCode >= 500)
+      return "Sorry, there was an error on our server.";
   }
   return fallback;
 }
@@ -17,7 +19,7 @@ function errorText(error: unknown, fallback: string): string {
 export function useCalendarViewModel(userId: string) {
   const today = useMemo(() => new Date(), []);
   const [viewDate, setViewDate] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
+    new Date(today.getFullYear(), today.getMonth(), 1),
   );
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [panel, setPanel] = useState<PanelMode>({ type: "empty" });
@@ -27,7 +29,6 @@ export function useCalendarViewModel(userId: string) {
   // nacitaj vsetky eventy pouzivatela
   useEffect(() => {
     if (!userId) {
-      setErrorMessage("You need to be logged in to see your events.");
       return;
     }
     let cancelled = false;
@@ -37,7 +38,8 @@ export function useCalendarViewModel(userId: string) {
         if (!cancelled) setEvents(loaded);
       })
       .catch((error) => {
-        if (!cancelled) setErrorMessage(errorText(error, "Unable to load events."));
+        if (!cancelled)
+          setErrorMessage(errorText(error, "Unable to load events."));
       });
     return () => {
       cancelled = true;
@@ -89,7 +91,7 @@ export function useCalendarViewModel(userId: string) {
         },
       });
     },
-    [selectedDate]
+    [selectedDate],
   );
 
   const editEvent = useCallback((e: CalendarEvent) => {
@@ -113,14 +115,14 @@ export function useCalendarViewModel(userId: string) {
         setEvents((prev) =>
           draft.id
             ? prev.map((e) => (e.id === saved.id ? saved : e))
-            : [...prev, saved]
+            : [...prev, saved],
         );
         setPanel({ type: "day" });
       } catch (error) {
         setErrorMessage(errorText(error, "Unable to save the event."));
       }
     },
-    [userId]
+    [userId],
   );
 
   const deleteEvent = useCallback(async (id: string) => {
@@ -136,8 +138,21 @@ export function useCalendarViewModel(userId: string) {
   const clearError = useCallback(() => setErrorMessage(null), []);
 
   return {
-    today, viewDate, selectedDate, panel, eventsByDay, errorMessage,
-    changeMonth, goToMonth, goToToday, selectDay,
-    startNewEvent, editEvent, backToDay, saveEvent, deleteEvent, clearError,
+    today,
+    viewDate,
+    selectedDate,
+    panel,
+    eventsByDay,
+    errorMessage,
+    changeMonth,
+    goToMonth,
+    goToToday,
+    selectDay,
+    startNewEvent,
+    editEvent,
+    backToDay,
+    saveEvent,
+    deleteEvent,
+    clearError,
   };
 }

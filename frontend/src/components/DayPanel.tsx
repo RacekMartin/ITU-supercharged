@@ -1,6 +1,12 @@
+// author: Juraj Cechvala [xcechvj00]
 import { useEffect, useRef } from "react";
 import type { CalendarEvent } from "../models/calendarModel";
-import { formatDate, pad, timeToMinutes, weekdayName } from "../utils/dateUtils";
+import {
+  formatDate,
+  pad,
+  timeToMinutes,
+  weekdayName,
+} from "../utils/dateUtils";
 import "../css/DayPanel.css";
 
 const HOUR_PX = 34;
@@ -27,12 +33,19 @@ function layout(events: CalendarEvent[]) {
     group = [];
   };
 
-  for (const e of events) { // uz zoradene podla startu
+  for (const e of events) {
+    // uz zoradene podla startu
     const s = timeToMinutes(e.start);
     const end = Math.max(timeToMinutes(e.end), s + 30);
-    if (group.length && s >= groupEnd) { flush(); groupEnd = -1; }
+    if (group.length && s >= groupEnd) {
+      flush();
+      groupEnd = -1;
+    }
     const used = group
-      .filter((g) => Math.max(timeToMinutes(g.e.end), timeToMinutes(g.e.start) + 30) > s)
+      .filter(
+        (g) =>
+          Math.max(timeToMinutes(g.e.end), timeToMinutes(g.e.start) + 30) > s,
+      )
       .map((g) => g.col);
     let col = 0;
     while (used.includes(col)) col++;
@@ -50,7 +63,10 @@ export default function DayPanel({ date, events, onAdd, onEdit }: Props) {
   useEffect(() => {
     const firstMin = events.length ? timeToMinutes(events[0].start) : 7 * 60;
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = Math.max(0, (firstMin / 60 - 0.5) * HOUR_PX);
+      scrollRef.current.scrollTop = Math.max(
+        0,
+        (firstMin / 60 - 0.5) * HOUR_PX,
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -63,7 +79,10 @@ export default function DayPanel({ date, events, onAdd, onEdit }: Props) {
       </header>
 
       <div className="day-scroll" ref={scrollRef}>
-        <div className="day-timeline" style={{ height: HOURS.length * HOUR_PX }}>
+        <div
+          className="day-timeline"
+          style={{ height: HOURS.length * HOUR_PX }}
+        >
           {HOURS.map((h) => (
             <button
               key={h}
@@ -100,7 +119,9 @@ export default function DayPanel({ date, events, onAdd, onEdit }: Props) {
         </div>
       </div>
 
-      <button className="fab" onClick={() => onAdd()} aria-label="Add task">+</button>
+      <button className="fab" onClick={() => onAdd()} aria-label="Add task">
+        +
+      </button>
     </div>
   );
 }

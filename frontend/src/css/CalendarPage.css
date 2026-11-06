@@ -1,3 +1,4 @@
+/* author: Juraj Cechvala [xcechvj00] */
 :root {
   --cal-bg: #1a2b30;
   --cal-panel-line: #164044;
@@ -29,13 +30,16 @@
   cursor: col-resize;
   touch-action: none;
 }
-.cal-resizer::after {          /* sirsia klikacia plocha, nez je vidiet */
+.cal-resizer::after {
+  /* sirsia klikacia plocha, nez je vidiet */
   content: "";
   position: absolute;
   inset: 0 -4px;
 }
 .cal-resizer:hover,
-.cal-resizer:focus-visible { background: var(--cal-teal); }
+.cal-resizer:focus-visible {
+  background: var(--cal-teal);
+}
 
 .cal-side {
   position: relative;
@@ -50,9 +54,13 @@
   height: 100dvh;
   overflow: hidden;
 }
-.calendar-layout > .nav-wrapper { flex: none; }
+.calendar-layout > .nav-wrapper {
+  flex: none;
+}
 
-.calendar-page button { font: inherit; }
+.calendar-page button {
+  font: inherit;
+}
 .calendar-page button:focus-visible,
 .calendar-page input:focus-visible,
 .calendar-page textarea:focus-visible {

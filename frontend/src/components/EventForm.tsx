@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 import { useState } from "react";
 import type { EventDraft } from "../types/calendarTypes";
 import { formatDate, fromKey, weekdayName } from "../utils/dateUtils";
@@ -10,7 +11,12 @@ interface Props {
   onBack: () => void;
 }
 
-export default function EventForm({ initial, onSave, onDelete, onBack }: Props) {
+export default function EventForm({
+  initial,
+  onSave,
+  onDelete,
+  onBack,
+}: Props) {
   const [draft, setDraft] = useState(initial);
   const date = fromKey(draft.date);
   const timeInvalid = draft.end <= draft.start;
@@ -20,11 +26,15 @@ export default function EventForm({ initial, onSave, onDelete, onBack }: Props) 
   return (
     <div className="event-form">
       <div className="event-topbar">
-        <button className="event-back" onClick={onBack} aria-label="Back">‹</button>
+        <button className="event-back" onClick={onBack} aria-label="Back">
+          ‹
+        </button>
         <button
           className="event-save"
           disabled={timeInvalid}
-          onClick={() => onSave({ ...draft, title: draft.title.trim() || "Untitled" })}
+          onClick={() =>
+            onSave({ ...draft, title: draft.title.trim() || "Untitled" })
+          }
         >
           Save
         </button>
@@ -46,17 +56,30 @@ export default function EventForm({ initial, onSave, onDelete, onBack }: Props) 
 
         <label className="event-row">
           <span>From</span>
-          <input type="time" value={draft.start} onChange={(e) => set("start", e.target.value)} />
+          <input
+            type="time"
+            value={draft.start}
+            onChange={(e) => set("start", e.target.value)}
+          />
         </label>
         <label className="event-row">
           <span>Until</span>
-          <input type="time" value={draft.end} onChange={(e) => set("end", e.target.value)} />
+          <input
+            type="time"
+            value={draft.end}
+            onChange={(e) => set("end", e.target.value)}
+          />
         </label>
-        {timeInvalid && <p className="event-error">End time must be after start time.</p>}
+        {timeInvalid && (
+          <p className="event-error">End time must be after start time.</p>
+        )}
 
         <label className="event-desc">
           <span>Description</span>
-          <textarea value={draft.description} onChange={(e) => set("description", e.target.value)} />
+          <textarea
+            value={draft.description}
+            onChange={(e) => set("description", e.target.value)}
+          />
         </label>
 
         {draft.id && (

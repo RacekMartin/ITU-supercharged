@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import CalendarGrid from "../components/CalendarGrid";
@@ -45,7 +46,9 @@ export default function CalendarPage() {
       <div
         className="calendar-page"
         ref={pageRef}
-        style={{ gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)` }}
+        style={{
+          gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)`,
+        }}
       >
         <CalendarGrid
           viewDate={vm.viewDate}
@@ -95,7 +98,9 @@ export default function CalendarPage() {
       {vm.errorMessage && (
         <div className="cal-error" role="alert">
           {vm.errorMessage}
-          <button onClick={vm.clearError} aria-label="Dismiss">✕</button>
+          <button onClick={vm.clearError} aria-label="Dismiss">
+            ✕
+          </button>
         </div>
       )}
     </div>

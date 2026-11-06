@@ -1,36 +1,100 @@
-.day-panel { height: 100%; display: flex; flex-direction: column; padding: 14px 8px 0 14px; box-sizing: border-box; }
+/* author: Juraj Cechvala [xcechvj00] */
+.day-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 8px 0 14px;
+  box-sizing: border-box;
+}
 
-.day-header { display: flex; flex-direction: column; margin-bottom: 14px; }
-.day-header h2 { margin: 0; font-size: 1.4rem; font-weight: 500; }
-.day-header span { font-size: 0.7rem; }
+.day-header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+.day-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+.day-header span {
+  font-size: 0.7rem;
+}
 
-.day-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; }
-.day-timeline { position: relative; }
+.day-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+.day-timeline {
+  position: relative;
+}
 
 .day-hour {
-  position: absolute; left: 0; right: 0;
-  display: block; padding: 0;
-  background: none; border: 0;
-  border-bottom: 1px solid rgba(255,255,255,.25);
-  color: var(--cal-text); text-align: left; cursor: pointer;
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--cal-text);
+  text-align: left;
+  cursor: pointer;
 }
-.day-hour:hover { background: rgba(255,255,255,.05); }
-.day-hour-label { position: absolute; top: 0; left: 0; font-size: 0.7rem; }
+.day-hour:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.day-hour-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.7rem;
+}
 
-.day-events { position: absolute; top: 0; bottom: 0; left: 52px; right: 0; pointer-events: none; }
-.day-event {
-  position: absolute; box-sizing: border-box;
-  padding: 4px 6px; text-align: left; font-size: 0.7rem;
-  background: var(--cal-teal); color: var(--cal-text);
-  border: 1px solid var(--cal-bg); border-radius: 3px;
-  overflow: hidden; pointer-events: auto; cursor: pointer;
+.day-events {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52px;
+  right: 0;
+  pointer-events: none;
 }
-.day-event:hover { filter: brightness(1.25); }
+.day-event {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 0.7rem;
+  background: var(--cal-teal);
+  color: var(--cal-text);
+  border: 1px solid var(--cal-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.day-event:hover {
+  filter: brightness(1.25);
+}
 
 .fab {
-  position: absolute; right: 18px; bottom: 16px;
-  width: 46px; height: 46px; font-size: 2rem; line-height: 1;
-  background: var(--cal-red); color: var(--cal-text);
-  border: 0; border-radius: 12px; cursor: pointer;
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  width: 46px;
+  height: 46px;
+  font-size: 2rem;
+  line-height: 1;
+  background: var(--cal-red);
+  color: var(--cal-text);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
 }
-.fab:hover { filter: brightness(1.15); }
+.fab:hover {
+  filter: brightness(1.15);
+}

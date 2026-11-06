@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 import type { CalendarEvent } from "../models/calendarModel";
 import { getMonthGrid, isSameDay, toKey } from "../utils/dateUtils";
 import "../css/CalendarGrid.css";
@@ -18,8 +19,14 @@ interface Props {
 }
 
 export default function CalendarGrid({
-  viewDate, today, selectedDate, eventsByDay,
-  onChangeMonth, onToday, onSelectDay, onPickMonth
+  viewDate,
+  today,
+  selectedDate,
+  eventsByDay,
+  onChangeMonth,
+  onToday,
+  onSelectDay,
+  onPickMonth,
 }: Props) {
   const days = getMonthGrid(viewDate.getFullYear(), viewDate.getMonth());
 
@@ -28,14 +35,30 @@ export default function CalendarGrid({
       <header className="cal-header">
         <MonthPicker viewDate={viewDate} today={today} onPick={onPickMonth} />
         <div className="cal-nav">
-          <button className="cal-btn cal-btn--arrow" onClick={() => onChangeMonth(-1)} aria-label="Previous month">◁</button>
-          <button className="cal-btn cal-btn--today" onClick={onToday}>Today</button>
-          <button className="cal-btn cal-btn--arrow" onClick={() => onChangeMonth(1)} aria-label="Next month">▷</button>
+          <button
+            className="cal-btn cal-btn--arrow"
+            onClick={() => onChangeMonth(-1)}
+            aria-label="Previous month"
+          >
+            ◁
+          </button>
+          <button className="cal-btn cal-btn--today" onClick={onToday}>
+            Today
+          </button>
+          <button
+            className="cal-btn cal-btn--arrow"
+            onClick={() => onChangeMonth(1)}
+            aria-label="Next month"
+          >
+            ▷
+          </button>
         </div>
       </header>
 
       <div className="cal-weekdays">
-        {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
+        {WEEKDAYS.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
       </div>
 
       <div className="cal-grid">
@@ -57,11 +80,15 @@ export default function CalendarGrid({
               }
               onClick={() => onSelectDay(d)}
             >
-              <span className={"cal-daynum" + (isToday ? " cal-daynum--today" : "")}>
+              <span
+                className={"cal-daynum" + (isToday ? " cal-daynum--today" : "")}
+              >
                 {d.getDate()}
               </span>
               {events.slice(0, MAX_VISIBLE).map((e) => (
-                <span key={e.id} className="cal-chip">{e.title}</span>
+                <span key={e.id} className="cal-chip">
+                  {e.title}
+                </span>
               ))}
               {hidden > 0 && (
                 <span className="cal-more" title={`+${hidden} more`} />

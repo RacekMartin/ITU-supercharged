@@ -1,4 +1,7 @@
-.mp { position: relative; }
+/* author: Juraj Cechvala [xcechvj00] */
+.mp {
+  position: relative;
+}
 
 .mp-trigger {
   padding: 2px 12px;
@@ -10,8 +13,13 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.mp-trigger:hover { background: rgba(255, 255, 255, 0.08); }
-.mp-caret { font-size: 1rem; opacity: 0.7; }
+.mp-trigger:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mp-caret {
+  font-size: 1rem;
+  opacity: 0.7;
+}
 
 .mp-popover {
   position: absolute;
@@ -27,25 +35,54 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-.mp-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.mp-year button {
-  width: 32px; height: 32px;
-  background: var(--cal-red); color: var(--cal-text);
-  border: 0; border-radius: 4px; cursor: pointer;
+.mp-year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
-.mp-year button:hover { filter: brightness(1.15); }
+.mp-year button {
+  width: 32px;
+  height: 32px;
+  background: var(--cal-red);
+  color: var(--cal-text);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.mp-year button:hover {
+  filter: brightness(1.15);
+}
 .mp-year input {
-  width: 90px; padding: 4px; text-align: center; font-size: 1.2rem;
-  background: var(--cal-teal); color: var(--cal-text);
-  border: 0; border-radius: 4px;
+  width: 90px;
+  padding: 4px;
+  text-align: center;
+  font-size: 1.2rem;
+  background: var(--cal-teal);
+  color: var(--cal-text);
+  border: 0;
+  border-radius: 4px;
 }
 
-.mp-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mp-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
 .mp-month {
   padding: 10px 0;
-  background: var(--cal-teal); color: var(--cal-text);
-  border: 2px solid transparent; border-radius: 4px; cursor: pointer;
+  background: var(--cal-teal);
+  color: var(--cal-text);
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
 }
-.mp-month:hover { filter: brightness(1.3); }
-.mp-month--today { border-color: var(--cal-cell-out); }
-.mp-month--current { background: var(--cal-red); }
+.mp-month:hover {
+  filter: brightness(1.3);
+}
+.mp-month--today {
+  border-color: var(--cal-cell-out);
+}
+.mp-month--current {
+  background: var(--cal-red);
+}

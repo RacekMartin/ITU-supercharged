@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 import { ApiError } from "../errors/errors";
 import type { CalendarEvent } from "../models/calendarModel";
 import type { EventDraft } from "../types/calendarTypes";
@@ -33,7 +34,9 @@ function toIso(date: string, time: string): string {
 function fromBackend(e: BackendEvent): CalendarEvent {
   const start = new Date(e.dateStart);
   // dateEnd je na backende volitelny; ked chyba, event trva hodinu
-  const end = e.dateEnd ? new Date(e.dateEnd) : new Date(start.getTime() + 60 * 60 * 1000);
+  const end = e.dateEnd
+    ? new Date(e.dateEnd)
+    : new Date(start.getTime() + 60 * 60 * 1000);
   return {
     id: e.id,
     title: e.name,
@@ -65,7 +68,10 @@ async function getEvents(userId: string): Promise<CalendarEvent[]> {
   return result.data.events.map(fromBackend);
 }
 
-async function createEvent(userId: string, draft: EventDraft): Promise<CalendarEvent> {
+async function createEvent(
+  userId: string,
+  draft: EventDraft,
+): Promise<CalendarEvent> {
   const response = await fetch(baseUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
