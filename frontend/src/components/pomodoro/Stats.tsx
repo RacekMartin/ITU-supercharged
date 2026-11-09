@@ -12,7 +12,11 @@ export default function Stats({ stats }: StatsProps) {
       <h3>Time Spent</h3>
       <div className="stats-list">
         {stats.map((stat) => (
-          <div key={stat.id} className="stats-row">
+          <div
+            key={stat.id}
+            className="stats-row"
+            title={stat.name + ": " + stat.durationText}
+          >
             <span className="stats-label">{stat.name}</span>
             <div className="stats-bar-area">
               <div

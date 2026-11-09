@@ -103,7 +103,7 @@ export default function PomodoroPage() {
               onCreateCategory={vm.createCategory}
               onUpdateCategory={vm.updateCategory}
               onDeleteCategory={vm.deleteCategory}
-              isLocked={vm.phase === "focus"}
+              isLocked={vm.phase !== "idle"}
             />
           </section>
         </div>

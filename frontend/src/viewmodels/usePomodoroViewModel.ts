@@ -28,6 +28,7 @@ export interface TimeStat {
   colorHex: string;
   percent: number;
   label: string;
+  durationText: string;
 }
 
 function createMinuteOptions(
@@ -202,6 +203,7 @@ export function usePomodoroViewModel(userId: string) {
     name: category.name,
     colorHex: category.colorHex ?? "#182b30",
     percent: (category.timeSpentSec / maxSec) * 100,
+    durationText: formatDuration(category.timeSpentSec),
     label:
       category.timeSpentSec < MIN_LABEL_SEC
         ? ""
@@ -211,10 +213,6 @@ export function usePomodoroViewModel(userId: string) {
   // Actions invoked by pomodoro view
   function togglePanel() {
     setIsPanelOpen(!isPanelOpen);
-  }
-
-  function openPanel() {
-    setIsPanelOpen(true);
   }
 
   function selectCategory(categoryId: string | null) {
@@ -251,7 +249,6 @@ export function usePomodoroViewModel(userId: string) {
   function startBreak() {
     const studiedSec = focusDurationSec - remainingSec;
     setLastSessionSec(studiedSec);
-    saveStudiedTime(studiedSec);
 
     setPhase("break");
     setIsPaused(false);
@@ -260,6 +257,7 @@ export function usePomodoroViewModel(userId: string) {
   }
 
   function finishBreak() {
+    saveStudiedTime(lastSessionSec);
     setPhase("idle");
     setIsPaused(false);
     setEndTime(null);
@@ -341,8 +339,10 @@ export function usePomodoroViewModel(userId: string) {
   }
 
   async function deleteCategory(categoryId: string) {
-    if (phase === "focus") {
-      setErrorMessage("Categories cannot be deleted during a focus session");
+    if (phase !== "idle") {
+      setErrorMessage(
+        "Categories cannot be deleted while the timer is running",
+      );
       return;
     }
 
@@ -368,7 +368,6 @@ export function usePomodoroViewModel(userId: string) {
     focusText,
     breakText,
     togglePanel,
-    openPanel,
     selectCategory,
     startFocus,
     startBreak,
