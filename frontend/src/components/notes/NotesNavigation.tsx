@@ -147,7 +147,7 @@ export default function NotesNavigation({
               {noteViewModel.editingItem?.type === "notebook" &&
                 noteViewModel.editingItem.item.id === notebook.id && (
                   <form
-                    className="notes-nav-item create-new-item"
+                    className="create-new-item"
                     onClick={(event) => event.stopPropagation()}
                     onSubmit={noteViewModel.handleEditItem}
                   >
