@@ -39,6 +39,14 @@ npx prisma generate
 npx prisma migrate dev
 ```
 
+Seed the database with a demo user and starter data:
+
+```bash
+npm run seed
+```
+
+The demo login is `example@email.com` with password `123`. This is a local development account; do not use these credentials in production. Running the seed again updates the starter records without duplicating them.
+
 Only create a new migration when you change `backend/prisma/schema.prisma`. Use a descriptive name that explains the change:
 
 ```bash

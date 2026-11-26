@@ -1,29 +1,40 @@
 // author: Martin Mezei [xmezeim00]
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import notebookApi, { type Notebook } from "../services/notebookApi";
-import notesApi, { type Note } from "../services/notesApi";
+import notebookApi from "../services/notebookApi";
+import notesApi from "../services/notesApi";
+import type { Notebook } from "../models/notebookModel";
+import type { Note } from "../models/noteModel";
 
 type OpenedNotebookInfo = {
   id: string;
   notebookName: string;
 };
 
+type OpenedNoteInfo = {
+  id: string;
+  noteName: string;
+  content: string;
+};
+
 export default function useNotesViewModel() {
-  const [currentPath, setCurrentPath] = useState("");
-  const [preview, setPreview] = useState(true);
-  const [notesContent, setNotesContentState] = useState("");
+  // notes nav states
+  const [navHeading, setNavHeading] = useState("Your Notebooks");
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [navContent, setNavContent] = useState<Array<Note | Notebook>>([]);
-  const [history, setHistory] = useState<string[]>([]);
-  const [openedNotebook, setOpenedNotebook] =
-    useState<null | OpenedNotebookInfo>(null);
-  const [noteOpened, setNoteOpened] = useState(false);
-  const [noteName, setNoteNameState] = useState<string | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<
     { type: "notebook"; item: Notebook } | { type: "note"; item: Note } | null
   >(null);
+  const [trashContent, setTrashContent] = useState<Array<Note | Notebook>>([]);
+
+  // text area states
+  const [notesContent, setNotesContent] = useState("");
+  const [preview, setPreview] = useState(false); // false is write mode
+  const [openedNotebook, setOpenedNotebook] =
+    useState<null | OpenedNotebookInfo>(null);
+  const [openedNote, setOpenedNote] = useState<null | OpenedNoteInfo>(null);
+  const [noteNameInputValue, setNoteNameInputValue] = useState<string | null>(null);
   const [newNotebookName, setNewNotebookName] = useState("");
   const [newNoteName, setNewNoteName] = useState("");
   const [newNotebookColor, setNewNotebookColor] = useState("#164346");
@@ -37,17 +48,20 @@ export default function useNotesViewModel() {
       return;
     }
 
-    let isCurrent = true;
-    notebookApi
-      .getActiveNotebooks(userId)
-      .then((loadedNotebooks) => {
-        if (isCurrent) {
+    let isMounted = true;
+    Promise.all([
+      notebookApi.getActiveNotebooks(userId),
+      notebookApi.getDeletedNotebooks(userId),
+    ])
+      .then(([loadedNotebooks, deletedNotebooks]) => {
+        if (isMounted) {
           setNotebooks(loadedNotebooks);
+          setTrashContent(deletedNotebooks);
           setErrorMessage(null);
         }
       })
       .catch((error: unknown) => {
-        if (isCurrent) {
+        if (isMounted) {
           setErrorMessage(
             error instanceof Error
               ? error.message
@@ -57,17 +71,9 @@ export default function useNotesViewModel() {
       });
 
     return () => {
-      isCurrent = false;
+      isMounted = false;
     };
   }, [userId]);
-
-  const setNoteName = (name: string | null) => {
-    setNoteNameState(name);
-  };
-
-  const setNotesContent = (content: string) => {
-    setNotesContentState(content);
-  };
 
   const handleNoteClick = (clickedId: string) => {
     const note = notes.find((note) => note.id === clickedId);
@@ -75,35 +81,37 @@ export default function useNotesViewModel() {
       throw new Error(`Note not found: ${clickedId}`);
     }
 
-    const childNotes = notes.filter((note) => note.parentId === clickedId);
-
-    setCurrentPath(currentPath + `${note.name}/`);
-    setHistory((previousHistory) => [...previousHistory, clickedId]);
-    setNavContent(childNotes);
     setNotesContent(note.content);
-    setNoteName(note.name);
-    setNoteOpened(true);
+    setOpenedNote({ id: note.id, noteName: note.name, content: note.content });
+    setNoteNameInputValue(note.name);
   };
 
   const handleNotebookClick = async (clickedId: string) => {
     const notebook = notebooks.find(
       (notebookItem) => notebookItem.id === clickedId,
     );
+
     if (!notebook) {
       throw new Error(`Note not found: ${clickedId}`);
     }
 
     try {
-      const notebookNotes = await notesApi.getNotebookNotes(clickedId);
-      setNotes(notebookNotes);
+      const [notes, deletedNotes] = await Promise.all([
+        notesApi.getNotebookNotes(clickedId),
+        notesApi.getDeletedNotebookNotes(clickedId),
+      ]);
+
+      setNotes(notes);
       setOpenedNotebook({ id: clickedId, notebookName: notebook.name });
-      setNavContent(notebookNotes.filter((note) => note.parentId === null));
-      setHistory([]);
-      setNoteOpened(false);
-      setNoteName(null);
+      setNavContent(notes);
+      setTrashContent(deletedNotes);
       setNotesContent("");
       setErrorMessage(null);
-      setCurrentPath(currentPath + `${notebook.name}/`);
+      setNavHeading(notebook.name);
+
+      // close all opened create and edit dialogs
+      setIsCreateDialogOpen(false);
+      setEditingItem(null);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to load notes.",
@@ -111,54 +119,33 @@ export default function useNotesViewModel() {
     }
   };
 
+
+
   const handleBackButtonClick = () => {
-    // no opened notes - display notebooks
-    if (history.length === 0) {
-      setNavContent(notebooks);
-      setOpenedNotebook(null);
-      setNoteOpened(false);
-      setNoteName(null);
-      setNotesContent("");
-      setCurrentPath("");
-      return;
+    if (userId) {
+      notebookApi
+        .getDeletedNotebooks(userId)
+        .then(setTrashContent)
+        .catch((error: unknown) =>
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Unable to load deleted notebooks.",
+          ),
+        );
     }
-
-    // there are other notes above the current ones in the hierarchy - display notes
-    const lastClickedNoteId = history[history.length - 1];
-    const remainingHistory = history.slice(0, -1);
-    const lastClickedNote = notes.find((note) => note.id === lastClickedNoteId);
-
-    if (!lastClickedNote) {
-      throw new Error(`Note not found: ${lastClickedNoteId}`);
-    }
-
-    const parentNote =
-      remainingHistory.length > 0
-        ? notes.find(
-            (note) => note.id === remainingHistory[remainingHistory.length - 1],
-          )
-        : null;
-    const siblingNotes =
-      lastClickedNote.parentId === null
-        ? notes.filter(
-            (note) =>
-              note.notebookId === lastClickedNote.notebookId &&
-              note.parentId === null,
-          )
-        : notes.filter((note) => note.parentId === lastClickedNote.parentId);
-
-    setHistory(remainingHistory);
-    setNavContent(siblingNotes);
-    setNoteOpened(parentNote !== null);
-    setNoteName(parentNote?.name ?? null);
-    setNotesContent(parentNote?.content ?? "");
-
-    // remove the last / and note name from the path
-    setCurrentPath(currentPath.replace(`${noteName}/`, ""));
+    setOpenedNotebook(null);
+    setOpenedNote(null);
+    setNotes([]);
+    setNavHeading("Your Notebooks")
+    setNavContent(notebooks);
+    setIsCreateDialogOpen(false);
+    setEditingItem(null);
   };
 
   const handleCreateButtonClick = () => {
     setIsCreateDialogOpen(true);
+    setEditingItem(null);
   };
 
   const handleCloseCreateDialog = () => {
@@ -201,13 +188,14 @@ export default function useNotesViewModel() {
 
   const handleDeleteNote = async (
     noteId: string,
-    event: MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>
   ) => {
     event.stopPropagation();
 
-    const noteToDelete = notes.find((note) => note.id === noteId);
+    const noteToDelete = notes.find(note => note.id === noteId);
+
     if (!noteToDelete) {
-      throw new Error(`Note not found: ${noteId}`);
+      throw new Error(`Notebook not found: ${noteId}`);
     }
 
     try {
@@ -219,64 +207,19 @@ export default function useNotesViewModel() {
       return;
     }
 
-    const deletedNoteIds = new Set([noteId]);
-    let hasNewDescendants = true;
-    while (hasNewDescendants) {
-      hasNewDescendants = false;
-      for (const note of notes) {
-        if (
-          note.parentId !== null &&
-          deletedNoteIds.has(note.parentId) &&
-          !deletedNoteIds.has(note.id)
-        ) {
-          deletedNoteIds.add(note.id);
-          hasNewDescendants = true;
-        }
-      }
+    const notesAfterDelete = notes.filter(note => note.id !== noteId)
+    setNotes(notesAfterDelete);
+    setNavContent(notesAfterDelete);
+    setTrashContent((current) => [
+      ...current,
+      { ...noteToDelete, deleteTime: new Date().toISOString() },
+    ]);
+
+    // the deleted note was currently opened
+    if (openedNote && openedNote.id === noteId) {
+      setOpenedNote(null);
+      setNotesContent("");
     }
-
-    setNotes((currentNotes) =>
-      currentNotes.filter((note) => !deletedNoteIds.has(note.id)),
-    );
-    setNavContent(
-      notes.filter(
-        (note) =>
-          note.notebookId === noteToDelete.notebookId &&
-          note.parentId === noteToDelete.parentId &&
-          !deletedNoteIds.has(note.id),
-      ),
-    );
-
-    if (history.some((historyNoteId) => deletedNoteIds.has(historyNoteId))) {
-      const remainingHistory = history.filter(
-        (historyNoteId) => !deletedNoteIds.has(historyNoteId),
-      );
-      const parentNote =
-        remainingHistory.length > 0
-          ? (notes.find(
-              (note) =>
-                note.id === remainingHistory[remainingHistory.length - 1],
-            ) ?? null)
-          : null;
-      const updatedNavigation = parentNote
-        ? notes.filter(
-            (note) =>
-              note.parentId === parentNote.id && !deletedNoteIds.has(note.id),
-          )
-        : notes.filter(
-            (note) =>
-              note.notebookId === noteToDelete.notebookId &&
-              note.parentId === null &&
-              !deletedNoteIds.has(note.id),
-          );
-
-      setHistory(remainingHistory);
-      setNavContent(updatedNavigation);
-      setNoteOpened(parentNote !== null);
-      setNoteName(parentNote?.name ?? null);
-      setNotesContent(parentNote?.content ?? "");
-    }
-    setErrorMessage(null);
   };
 
   const handleDeleteNotebook = async (
@@ -304,6 +247,10 @@ export default function useNotesViewModel() {
     setNotebooks((currentNotebooks) =>
       currentNotebooks.filter((notebook) => notebook.id !== notebookId),
     );
+    setTrashContent((current) => [
+      ...current,
+      { ...notebookToDelete, deleteTime: new Date().toISOString() },
+    ]);
     setNotes((currentNotes) =>
       currentNotes.filter((note) => note.notebookId !== notebookId),
     );
@@ -311,12 +258,44 @@ export default function useNotesViewModel() {
 
     if (openedNotebook?.id === notebookId) {
       setOpenedNotebook(null);
-      setHistory([]);
-      setNoteOpened(false);
-      setNoteName(null);
       setNotesContent("");
     }
     setErrorMessage(null);
+  };
+
+  const handleRestoreNote = async (noteId: string) => {
+    try {
+      const restoredNote = await notesApi.restoreNote(noteId);
+      setTrashContent((current) =>
+        current.filter((item) => item.id !== noteId),
+      );
+      if (openedNotebook?.id === restoredNote.notebookId) {
+        setNotes((current) => [...current, restoredNote]);
+        setNavContent((current) => [...current, restoredNote]);
+      }
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to restore note.",
+      );
+    }
+  };
+
+  const handleRestoreNotebook = async (notebookId: string) => {
+    try {
+      const restoredNotebook = await notebookApi.restoreNotebook(notebookId);
+      setTrashContent((current) =>
+        current.filter((item) => item.id !== notebookId),
+      );
+      setNotebooks((current) => [...current, restoredNotebook]);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to restore notebook.",
+      );
+    }
   };
 
   const handleEditNotebookButtonClick = (
@@ -325,6 +304,7 @@ export default function useNotesViewModel() {
   ) => {
     event.stopPropagation();
     setEditingItem({ type: "notebook", item: notebook });
+    setIsCreateDialogOpen(false);
     setEditName(notebook.name);
     setEditNotebookColor(notebook.colorHex ?? "#164346");
   };
@@ -335,6 +315,7 @@ export default function useNotesViewModel() {
   ) => {
     event.stopPropagation();
     setEditingItem({ type: "note", item: note });
+    setIsCreateDialogOpen(false);
     setEditName(note.name);
   };
 
@@ -372,7 +353,7 @@ export default function useNotesViewModel() {
         );
         setNavContent((currentContent) =>
           currentContent.map((item) =>
-            "parentId" in item && item.id === updatedNote.id
+            item.id === updatedNote.id
               ? updatedNote
               : item,
           ),
@@ -400,23 +381,22 @@ export default function useNotesViewModel() {
       return;
     }
 
-    const parentId = noteOpened ? (history[history.length - 1] ?? null) : null;
     try {
       const newNote = await notesApi.createNote(
         name,
         openedNotebook.id,
-        parentId,
       );
-      setNotes((currentNotes) => [...currentNotes, newNote]);
-      setHistory((currentHistory) => [...currentHistory, newNote.id]);
-      setNavContent([]);
+
+      const notesAfterCreate = [...notes, newNote];
+
+      setNotes(notesAfterCreate);
+      setNavContent(notesAfterCreate);
       setNotesContent(newNote.content);
-      setNoteName(newNote.name);
-      setNoteOpened(true);
       setNewNoteName("");
+      setPreview(false);
+      setNoteNameInputValue(name);
       setIsCreateDialogOpen(false);
       setErrorMessage(null);
-      setCurrentPath(currentPath + `${name}/`);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to create note.",
@@ -425,31 +405,25 @@ export default function useNotesViewModel() {
   };
 
   const handleSaveNote = async () => {
-    const noteId = history[history.length - 1];
-    if (!noteId || noteName === null) {
+    if (!openedNote || !noteNameInputValue) {
       return;
     }
 
-    const previousNoteName = notes.find((note) => note.id === noteId)?.name;
+    const noteId = openedNote.id;
 
     try {
       const updatedNote = await notesApi.updateNote(noteId, {
-        name: noteName,
+        name: noteNameInputValue,
         content: notesContent,
       });
-      setNotes((currentNotes) =>
-        currentNotes.map((note) => (note.id === noteId ? updatedNote : note)),
-      );
-      setNavContent((currentContent) =>
-        currentContent.map((item): Notebook | Note =>
-          "parentId" in item && item.id === noteId ? updatedNote : item,
-        ),
-      );
-      if (previousNoteName) {
-        setCurrentPath(
-          currentPath.replace(`${previousNoteName}/`, `${updatedNote.name}/`),
-        );
-      }
+
+      console.log(updatedNote);
+
+      const notesAfterUpdate = notes.map((note) => (note.id === noteId ? updatedNote : note));
+      console.log(notesAfterUpdate);
+      setNotes(notesAfterUpdate);
+      setNavContent(notesAfterUpdate);
+      setOpenedNote({ id: updatedNote.id, noteName: updatedNote.name, content: updatedNote.content });
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
@@ -461,6 +435,7 @@ export default function useNotesViewModel() {
   return {
     notebooks,
     navContent,
+    navHeading,
     preview,
     setPreview,
     notesContent,
@@ -471,8 +446,10 @@ export default function useNotesViewModel() {
     handleCreateButtonClick,
     handleCloseCreateDialog,
     handleCreateNotebook,
-    handleDeleteNote,
     handleDeleteNotebook,
+    handleDeleteNote,
+    handleRestoreNotebook,
+    handleRestoreNote,
     handleCreateNote,
     handleSaveNote,
     handleEditNotebookButtonClick,
@@ -492,13 +469,15 @@ export default function useNotesViewModel() {
     editNotebookColor,
     setEditNotebookColor,
     openedNotebook,
-    noteOpened,
-    noteName,
-    setNoteName,
+    openedNote,
+    trashContent,
+    setTrashContent,
+    noteNameInputValue,
+    setNoteNameInputValue,
+    setOpenedNote,
     errorMessage:
       errorMessage ??
       (!userId ? "Please log in to load your notebooks." : null),
-    currentPath,
   };
 }
 

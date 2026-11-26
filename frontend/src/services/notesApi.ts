@@ -1,15 +1,8 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
+import type { Note } from "../models/noteModel";
 
 const baseUrl = "http://localhost:3000/note";
-
-export type Note = {
-  id: string;
-  name: string;
-  content: string;
-  notebookId: string;
-  parentId: string | null;
-};
 
 type NotesResponse = {
   data: {
@@ -35,15 +28,26 @@ async function getNotebookNotes(notebookId: string): Promise<Note[]> {
   return result.data.notes;
 }
 
+async function getDeletedNotebookNotes(notebookId: string): Promise<Note[]> {
+  const response = await fetch(
+    `${baseUrl}/notebook/${encodeURIComponent(notebookId)}/deleted`,
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to load deleted notes.", response.status);
+  }
+
+  const result = (await response.json()) as NotesResponse;
+  return result.data.notes;
+}
+
 async function createNote(
   name: string,
   notebookId: string,
-  parentId: string | null,
 ): Promise<Note> {
   const response = await fetch(baseUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, content: "", notebookId, parentId }),
+    body: JSON.stringify({ name, content: "", notebookId }),
   });
   if (!response.ok) {
     throw new ApiError("Unable to create note.", response.status);
@@ -79,4 +83,24 @@ async function deleteNote(noteId: string): Promise<void> {
   }
 }
 
-export default { getNotebookNotes, createNote, updateNote, deleteNote };
+async function restoreNote(noteId: string): Promise<Note> {
+  const response = await fetch(
+    `${baseUrl}/${encodeURIComponent(noteId)}/restore`,
+    { method: "PATCH" },
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to restore note.", response.status);
+  }
+
+  const result = (await response.json()) as NoteResponse;
+  return result.data.note;
+}
+
+export default {
+  getNotebookNotes,
+  getDeletedNotebookNotes,
+  createNote,
+  updateNote,
+  deleteNote,
+  restoreNote,
+};

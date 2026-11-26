@@ -45,5 +45,5 @@
     "noEmit": true,
     "esModuleInterop": true,
   },
-  "include": ["src", "prisma/db.ts"]
+  "include": ["src", "prisma/db.ts", "prisma/seed.ts"]
 }

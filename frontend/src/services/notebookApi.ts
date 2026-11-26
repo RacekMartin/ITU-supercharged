@@ -1,15 +1,8 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
+import type { Notebook } from "../models/notebookModel";
 
 const baseUrl = "http://localhost:3000/notebook";
-
-export type Notebook = {
-  id: string;
-  name: string;
-  colorHex: string | null;
-  deleteTime: string | null;
-  userId: string;
-};
 
 type NotebooksResponse = {
   data: {
@@ -29,6 +22,18 @@ async function getActiveNotebooks(userId: string): Promise<Notebook[]> {
   );
   if (!response.ok) {
     throw new ApiError("Unable to load notebooks.", response.status);
+  }
+
+  const result = (await response.json()) as NotebooksResponse;
+  return result.data.notebooks;
+}
+
+async function getDeletedNotebooks(userId: string): Promise<Notebook[]> {
+  const response = await fetch(
+    `${baseUrl}/${encodeURIComponent(userId)}/deleted`,
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to load deleted notebooks.", response.status);
   }
 
   const result = (await response.json()) as NotebooksResponse;
@@ -80,9 +85,24 @@ async function deleteNotebook(notebookId: string): Promise<void> {
   }
 }
 
+async function restoreNotebook(notebookId: string): Promise<Notebook> {
+  const response = await fetch(
+    `${baseUrl}/${encodeURIComponent(notebookId)}/restore`,
+    { method: "PATCH" },
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to restore notebook.", response.status);
+  }
+
+  const result = (await response.json()) as NotebookResponse;
+  return result.data.notebook;
+}
+
 export default {
   getActiveNotebooks,
+  getDeletedNotebooks,
   createNotebook,
   updateNotebook,
   deleteNotebook,
+  restoreNotebook,
 };
