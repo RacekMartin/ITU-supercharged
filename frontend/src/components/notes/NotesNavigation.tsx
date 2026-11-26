@@ -38,7 +38,7 @@ export default function NotesNavigation({
       )}
       <nav className="notes-nav">
         <section
-          className="notes-nav-item"
+          className="notes-create-button"
           onClick={noteViewModel.handleCreateButtonClick}
         >
           <div className="notes-nav-item-content">
@@ -47,7 +47,7 @@ export default function NotesNavigation({
           </div>
           {noteViewModel.isCreateDialogOpen && (
             <form
-              className="notes-nav-item create-new-item"
+              className="create-new-item"
               onClick={(event) => event.stopPropagation()}
               onSubmit={(event) => {
                 if (noteViewModel.openedNotebook !== null) {

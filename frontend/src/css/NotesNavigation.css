@@ -62,43 +62,26 @@
   height: 1.75rem;
 }
 
-/* nav item styling */
+/* create new note/notebook item button and dialog */
 
-.notes-nav-item {
+.notes-create-button {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1rem;
   padding: 0.75rem;
-  border: 3px solid var(--accent-color);
+  border: 3px solid var(--outline-decoration-color);
   border-radius: 8px;
-  background-color: var(--secondary-bg-color);
+  background-color: var(--bg-decoration-color);
   transition: var(--default-transition-time);
-}
-
-.notes-nav-item-content {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  align-items: center;
-  min-width: 12rem;
-  width: fit-content;
-  transition: var(--default-transition-time);
-}
-
-.notes-nav-item:hover {
   cursor: pointer;
-  background-color: var(--accent-color);
-  box-shadow: 0px 0px 10px var(--accent-color);
 }
 
-.notes-nav-item img {
+.notes-create-button img {
   width: 1.75rem;
   height: 1.75rem;
 }
-
-/* create new item styling */
 
 .create-new-item {
   display: flex;
@@ -153,6 +136,43 @@
   border: 2px solid var(--accent-color);
   border-radius: 8px;
   transition: var(--default-transition-time);
+}
+
+/* regular nav item styling */
+
+
+.notes-nav-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 3px solid var(--accent-color);
+  border-radius: 8px;
+  background-color: var(--secondary-bg-color);
+  transition: var(--default-transition-time);
+}
+
+.notes-nav-item-content {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 12rem;
+  width: fit-content;
+  transition: var(--default-transition-time);
+}
+
+.notes-nav-item:hover {
+  cursor: pointer;
+  background-color: var(--accent-color);
+  box-shadow: 0px 0px 10px var(--accent-color);
+}
+
+.notes-nav-item img {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 /* delete/edit btn in nav item styling */
