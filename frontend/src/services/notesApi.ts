@@ -9,6 +9,7 @@ export type Note = {
   content: string;
   notebookId: string;
   parentId: string | null;
+  deleteTime: string | null;
 };
 
 type NotesResponse = {
@@ -29,6 +30,18 @@ async function getNotebookNotes(notebookId: string): Promise<Note[]> {
   );
   if (!response.ok) {
     throw new ApiError("Unable to load notes.", response.status);
+  }
+
+  const result = (await response.json()) as NotesResponse;
+  return result.data.notes;
+}
+
+async function getDeletedNotebookNotes(notebookId: string): Promise<Note[]> {
+  const response = await fetch(
+    `${baseUrl}/notebook/${encodeURIComponent(notebookId)}/deleted`,
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to load deleted notes.", response.status);
   }
 
   const result = (await response.json()) as NotesResponse;
@@ -78,4 +91,24 @@ async function deleteNote(noteId: string): Promise<void> {
   }
 }
 
-export default { getNotebookNotes, createNote, updateNote, deleteNote };
+async function restoreNote(noteId: string): Promise<Note> {
+  const response = await fetch(
+    `${baseUrl}/${encodeURIComponent(noteId)}/restore`,
+    { method: "PATCH" },
+  );
+  if (!response.ok) {
+    throw new ApiError("Unable to restore note.", response.status);
+  }
+
+  const result = (await response.json()) as NoteResponse;
+  return result.data.note;
+}
+
+export default {
+  getNotebookNotes,
+  getDeletedNotebookNotes,
+  createNote,
+  updateNote,
+  deleteNote,
+  restoreNote,
+};

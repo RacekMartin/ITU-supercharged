@@ -7,6 +7,7 @@ import newNoteIcon from "../../assets/new-notebook-icon-badge.png";
 import trashIcon from "../../assets/trash-icon-lines.svg";
 import editIcon from "../../assets/edit-icon.svg";
 import type { NotesViewModel } from "../../viewmodels/useNotesViewModel";
+import type { Note } from "../../services/notesApi";
 
 type NotesNavigationProps = {
   viewModel: NotesViewModel;
@@ -17,17 +18,19 @@ export default function NotesNavigation({
 }: NotesNavigationProps) {
   return (
     <div className="notes-nav-wrapper">
-      <h1 className="notes-nav-header-title">
-        {noteViewModel.navHeading}
-      </h1>
-      {noteViewModel.openedNotebook !== null && (
-        <div
-          className="back-button"
-          onClick={noteViewModel.handleBackButtonClick}
-        >
-          <img src={backArrow} alt="" />
-        </div>
-      )}
+      <div className="notes-nav-header">
+        <h1 className="notes-nav-header-title">
+          {noteViewModel.navHeading}
+        </h1>
+        {noteViewModel.openedNotebook !== null && (
+          <div
+            className="back-button"
+            onClick={noteViewModel.handleBackButtonClick}
+          >
+            <img src={backArrow} alt="" />
+          </div>
+        )}
+      </div>
       <nav className="notes-nav">
         <section
           className="notes-create-button"
@@ -180,6 +183,7 @@ export default function NotesNavigation({
             </section>
           ))
           : noteViewModel.navContent
+            .filter((item): item is Note => "notebookId" in item)
             .map((note) => (
               // notebook opened - render its direct child notes
               <section
@@ -203,9 +207,9 @@ export default function NotesNavigation({
                     className="nav-item-action"
                     type="button"
                     aria-label={`Edit ${note.name}`}
-                  // onClick={(event) =>
-                  //   noteViewModel.handleEditNoteButtonClick(note, event)
-                  // }
+                    onClick={(event) =>
+                      noteViewModel.handleEditNoteButtonClick(note, event)
+                    }
                   >
                     <img src={editIcon} alt="" />
                   </button>
@@ -243,8 +247,32 @@ export default function NotesNavigation({
       </nav>
       <div className="trash-header">
         <h1 className="notes-nav-header-title">
-          {noteViewModel.openedNote ? "Deleted NoteS" : "Deleted Notebooks"}
+          {noteViewModel.openedNotebook ? "Deleted Notes" : "Deleted Notebooks"}
         </h1>
+      </div>
+      <div className="trash-list">
+        {noteViewModel.trashContent.map((trashItem) => (
+          <section
+            key={trashItem.id}
+            className="notes-nav-item deleted-nav-item"
+          >
+            <div className="notes-nav-item-content">
+              <h3 className="notes-nav-item-title">{trashItem.name}</h3>
+              <button
+                className="nav-item-action"
+                type="button"
+                aria-label={`Restore ${trashItem.name}`}
+                onClick={() =>
+                  noteViewModel.openedNotebook
+                    ? noteViewModel.handleRestoreNote(trashItem.id)
+                    : noteViewModel.handleRestoreNotebook(trashItem.id)
+                }
+              >
+                <img src={backArrow} alt="" />
+              </button>
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

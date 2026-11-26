@@ -24,16 +24,15 @@ export default function useNotesViewModel() {
   const [editingItem, setEditingItem] = useState<
     { type: "notebook"; item: Notebook } | { type: "note"; item: Note } | null
   >(null);
+  const [trashContent, setTrashContent] = useState<Array<Note | Notebook>>([]);
 
   // text area states
   const [notesContent, setNotesContent] = useState("");
   const [preview, setPreview] = useState(false); // false is write mode
-
   const [openedNotebook, setOpenedNotebook] =
     useState<null | OpenedNotebookInfo>(null);
   const [openedNote, setOpenedNote] = useState<null | OpenedNoteInfo>(null);
   const [noteNameInputValue, setNoteNameInputValue] = useState<string | null>(null);
-
   const [newNotebookName, setNewNotebookName] = useState("");
   const [newNoteName, setNewNoteName] = useState("");
   const [newNotebookColor, setNewNotebookColor] = useState("#164346");
@@ -48,11 +47,14 @@ export default function useNotesViewModel() {
     }
 
     let isMounted = true;
-    notebookApi
-      .getActiveNotebooks(userId)
-      .then((loadedNotebooks) => {
+    Promise.all([
+      notebookApi.getActiveNotebooks(userId),
+      notebookApi.getDeletedNotebooks(userId),
+    ])
+      .then(([loadedNotebooks, deletedNotebooks]) => {
         if (isMounted) {
           setNotebooks(loadedNotebooks);
+          setTrashContent(deletedNotebooks);
           setErrorMessage(null);
         }
       })
@@ -92,11 +94,15 @@ export default function useNotesViewModel() {
     }
 
     try {
-      const notes = await notesApi.getNotebookNotes(clickedId);
+      const [notes, deletedNotes] = await Promise.all([
+        notesApi.getNotebookNotes(clickedId),
+        notesApi.getDeletedNotebookNotes(clickedId),
+      ]);
 
       setNotes(notes);
       setOpenedNotebook({ id: clickedId, notebookName: notebook.name });
       setNavContent(notes);
+      setTrashContent(deletedNotes);
       setNotesContent("");
       setErrorMessage(null);
       setNavHeading(notebook.name);
@@ -114,6 +120,18 @@ export default function useNotesViewModel() {
 
 
   const handleBackButtonClick = () => {
+    if (userId) {
+      notebookApi
+        .getDeletedNotebooks(userId)
+        .then(setTrashContent)
+        .catch((error: unknown) =>
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Unable to load deleted notebooks.",
+          ),
+        );
+    }
     setOpenedNotebook(null);
     setOpenedNote(null);
     setNotes([]);
@@ -190,10 +208,15 @@ export default function useNotesViewModel() {
     const notesAfterDelete = notes.filter(note => note.id !== noteId)
     setNotes(notesAfterDelete);
     setNavContent(notesAfterDelete);
+    setTrashContent((current) => [
+      ...current,
+      { ...noteToDelete, deleteTime: new Date().toISOString() },
+    ]);
 
     // the deleted note was currently opened
     if (openedNote && openedNote.id === noteId) {
       setOpenedNote(null);
+      setNotesContent("");
     }
   };
 
@@ -222,6 +245,10 @@ export default function useNotesViewModel() {
     setNotebooks((currentNotebooks) =>
       currentNotebooks.filter((notebook) => notebook.id !== notebookId),
     );
+    setTrashContent((current) => [
+      ...current,
+      { ...notebookToDelete, deleteTime: new Date().toISOString() },
+    ]);
     setNotes((currentNotes) =>
       currentNotes.filter((note) => note.notebookId !== notebookId),
     );
@@ -232,6 +259,41 @@ export default function useNotesViewModel() {
       setNotesContent("");
     }
     setErrorMessage(null);
+  };
+
+  const handleRestoreNote = async (noteId: string) => {
+    try {
+      const restoredNote = await notesApi.restoreNote(noteId);
+      setTrashContent((current) =>
+        current.filter((item) => item.id !== noteId),
+      );
+      if (openedNotebook?.id === restoredNote.notebookId) {
+        setNotes((current) => [...current, restoredNote]);
+        setNavContent((current) => [...current, restoredNote]);
+      }
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to restore note.",
+      );
+    }
+  };
+
+  const handleRestoreNotebook = async (notebookId: string) => {
+    try {
+      const restoredNotebook = await notebookApi.restoreNotebook(notebookId);
+      setTrashContent((current) =>
+        current.filter((item) => item.id !== notebookId),
+      );
+      setNotebooks((current) => [...current, restoredNotebook]);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to restore notebook.",
+      );
+    }
   };
 
   const handleEditNotebookButtonClick = (
@@ -384,6 +446,8 @@ export default function useNotesViewModel() {
     handleCreateNotebook,
     handleDeleteNotebook,
     handleDeleteNote,
+    handleRestoreNotebook,
+    handleRestoreNote,
     handleCreateNote,
     handleSaveNote,
     handleEditNotebookButtonClick,
@@ -404,6 +468,8 @@ export default function useNotesViewModel() {
     setEditNotebookColor,
     openedNotebook,
     openedNote,
+    trashContent,
+    setTrashContent,
     noteNameInputValue,
     setNoteNameInputValue,
     setOpenedNote,

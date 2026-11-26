@@ -48,6 +48,15 @@ export const handleGetNotebookNotes = async (req: Request<{ notebookId: string }
     }
 };
 
+export const handleGetDeletedNotebookNotes = async (req: Request<{ notebookId: string }>, res: Response): Promise<void> => {
+    try {
+        const notes = await NoteRepository.getDeletedNotesByNotebook(req.params.notebookId);
+        res.status(200).send({ data: { notes } });
+    } catch (error) {
+        res.status(500).send({ message: "Unable to load deleted notes" });
+    }
+};
+
 export const handleGetUsersNote = async (req: Request<{ noteId: string }>, res: Response): Promise<void> => {
     const note = await NoteRepository.getNote(req.params.noteId)
 
@@ -67,7 +76,7 @@ export const handleGetUsersNote = async (req: Request<{ noteId: string }>, res: 
 
 export const handleDeleteNote = async (req: Request<{ noteId: string }>, res: Response): Promise<void> => {
     try {
-        await NoteRepository.deleteNote(req.params.noteId);
+        await NoteRepository.softDeleteNote(req.params.noteId);
         res.status(204).send();
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
@@ -76,7 +85,20 @@ export const handleDeleteNote = async (req: Request<{ noteId: string }>, res: Re
             res.status(500).send({ message: "Unable to delete note" });
         }
     }
-}
+};
+
+export const handleRestoreNote = async (req: Request<{ noteId: string }>, res: Response): Promise<void> => {
+    try {
+        const note = await NoteRepository.restoreNote(req.params.noteId);
+        res.status(200).send({ data: { note } });
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            res.status(404).send({ message: "Note not found" });
+        } else {
+            res.status(500).send({ message: "Unable to restore note" });
+        }
+    }
+};
 
 export const handleUpdateNote = async (req: Request<{ noteId: string }>, res: Response): Promise<void> => {
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {

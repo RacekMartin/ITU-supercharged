@@ -78,6 +78,7 @@ model Note {
   id      String @id @default(uuid())
   name    String @db.VarChar(255)
   content String @default("") @db.Text
+  deleteTime DateTime? @db.Timestamptz(6)
 
   notebookId String
   notebook   Notebook @relation(fields: [notebookId], references: [id])
