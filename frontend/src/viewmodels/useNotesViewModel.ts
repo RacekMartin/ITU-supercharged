@@ -78,7 +78,7 @@ export default function useNotesViewModel() {
     }
 
     setNotesContent(note.content);
-    setOpenedNote({id: note.id, noteName: note.name, content: note.content});
+    setOpenedNote({ id: note.id, noteName: note.name, content: note.content });
     setNoteNameInputValue(note.name);
   };
 
@@ -285,7 +285,7 @@ export default function useNotesViewModel() {
         );
         setNavContent((currentContent) =>
           currentContent.map((item) =>
-            "parentId" in item && item.id === updatedNote.id
+            item.id === updatedNote.id
               ? updatedNote
               : item,
           ),
@@ -353,7 +353,7 @@ export default function useNotesViewModel() {
       console.log(notesAfterUpdate);
       setNotes(notesAfterUpdate);
       setNavContent(notesAfterUpdate);
-      setOpenedNote({id: updatedNote.id, noteName: updatedNote.name, content: updatedNote.content});
+      setOpenedNote({ id: updatedNote.id, noteName: updatedNote.name, content: updatedNote.content });
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
