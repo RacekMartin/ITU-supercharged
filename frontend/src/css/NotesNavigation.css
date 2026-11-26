@@ -4,7 +4,7 @@
 .notes-nav-wrapper {
   border-right: 3px solid var(--accent-color);
   padding: 2rem;
-  overflow: hidden;
+  overflow: scroll;
   max-width: 15rem;
 }
 
@@ -12,12 +12,11 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  height: 85%;
-  overflow: scroll;
+  height: fit-content
 }
 
 .notes-nav-header-title {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
 .current-path {
@@ -83,13 +82,13 @@
   height: 1.75rem;
 }
 
-.create-new-item {
+.create-edit-item {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.create-new-item input[type="text"] {
+.create-edit-item input[type="text"] {
   box-sizing: border-box;
   width: 100%;
   height: 40px;
@@ -101,13 +100,13 @@
   transition: var(--default-transition-time);
 }
 
-.create-new-item input[type="text"]:hover,
-.create-new-item input[type="text"]:focus {
+.create-edit-item input[type="text"]:hover,
+.create-edit-item input[type="text"]:focus {
   background-color: var(--accent-color);
   border-color: var(--main-bg-color);
 }
 
-.create-new-item input[type="color"] {
+.create-edit-item input[type="color"] {
   appearance: none;
   box-sizing: border-box;
   width: 100%;
@@ -120,13 +119,13 @@
   transition: var(--default-transition-time);
 }
 
-.create-new-item input[type="color"]:hover,
-.create-new-item input[type="color"]:focus {
+.create-edit-item input[type="color"]:hover,
+.create-edit-item input[type="color"]:focus {
   background-color: var(--accent-color);
   border-color: var(--main-bg-color);
 }
 
-.create-new-item button {
+.create-edit-item button {
   box-sizing: border-box;
   width: 100%;
   padding: 0.6rem 1rem;

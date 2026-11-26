@@ -7,7 +7,6 @@ import newNoteIcon from "../../assets/new-notebook-icon-badge.png";
 import trashIcon from "../../assets/trash-icon-lines.svg";
 import editIcon from "../../assets/edit-icon.svg";
 import type { NotesViewModel } from "../../viewmodels/useNotesViewModel";
-import type { Note } from "../../services/notesApi";
 
 type NotesNavigationProps = {
   viewModel: NotesViewModel;
@@ -18,19 +17,17 @@ export default function NotesNavigation({
 }: NotesNavigationProps) {
   return (
     <div className="notes-nav-wrapper">
-      <div className="nav-header">
-        <h1 className="notes-nav-header-title">
-          {noteViewModel.navHeading}
-        </h1>
-        {noteViewModel.openedNotebook !== null && (
-          <div
-            className="back-button"
-            onClick={noteViewModel.handleBackButtonClick}
-          >
-            <img src={backArrow} alt="" />
-          </div>
-        )}
-      </div>
+      <h1 className="notes-nav-header-title">
+        {noteViewModel.navHeading}
+      </h1>
+      {noteViewModel.openedNotebook !== null && (
+        <div
+          className="back-button"
+          onClick={noteViewModel.handleBackButtonClick}
+        >
+          <img src={backArrow} alt="" />
+        </div>
+      )}
       <nav className="notes-nav">
         <section
           className="notes-create-button"
@@ -44,7 +41,7 @@ export default function NotesNavigation({
           </div>
           {noteViewModel.isCreateDialogOpen && (
             <form
-              className="create-new-item"
+              className="create-edit-item"
               onClick={(event) => event.stopPropagation()}
               onSubmit={(event) => {
                 if (noteViewModel.openedNotebook !== null) {
@@ -147,7 +144,7 @@ export default function NotesNavigation({
               {noteViewModel.editingItem?.type === "notebook" &&
                 noteViewModel.editingItem.item.id === notebook.id && (
                   <form
-                    className="create-new-item"
+                    className="create-edit-item"
                     onClick={(event) => event.stopPropagation()}
                     onSubmit={noteViewModel.handleEditItem}
                   >
@@ -216,7 +213,7 @@ export default function NotesNavigation({
                 {noteViewModel.editingItem?.type === "note" &&
                   noteViewModel.editingItem.item.id === note.id && (
                     <form
-                      className="notes-nav-item create-new-item"
+                      className="notes-nav-item create-edit-item"
                       onClick={(event) => event.stopPropagation()}
                       onSubmit={noteViewModel.handleEditItem}
                     >
@@ -244,6 +241,11 @@ export default function NotesNavigation({
               </section>
             ))}
       </nav>
+      <div className="trash-header">
+        <h1 className="notes-nav-header-title">
+          {noteViewModel.openedNote ? "Deleted NoteS" : "Deleted Notebooks"}
+        </h1>
+      </div>
     </div>
   );
 }
