@@ -38,12 +38,11 @@ async function getNotebookNotes(notebookId: string): Promise<Note[]> {
 async function createNote(
   name: string,
   notebookId: string,
-  parentId: string | null,
 ): Promise<Note> {
   const response = await fetch(baseUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, content: "", notebookId, parentId }),
+    body: JSON.stringify({ name, content: "", notebookId }),
   });
   if (!response.ok) {
     throw new ApiError("Unable to create note.", response.status);

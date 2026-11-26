@@ -12,66 +12,67 @@ export default function NoteTextArea({
 }: NoteTextAreaProps) {
   return (
     <div className="notes-area-wrapper">
-      {!noteViewModel.noteOpened && (
+      {noteViewModel.openedNote === null ? (
         <div className="notes-placeholder">
           <p>
             <b>You don't have any notes opened right now.</b>
           </p>
           <p>You can find them in the notes navigation.</p>
         </div>
-      )}
-      {noteViewModel.noteOpened && (
-        <>
-          <div className="note-toolbar">
-            <input
-              value={noteViewModel.noteName ?? ""}
-              onChange={(event) =>
-                noteViewModel.setNoteName(event.target.value)
-              }
-              onBlur={noteViewModel.handleSaveNote}
-              className="note-name-input"
-              aria-label="Note name"
-              placeholder="Note name here"
-            />
-            <div className="note-mode-buttons" aria-label="Note editing mode">
-              <button
-                type="button"
-                aria-pressed={!noteViewModel.preview}
-                className={!noteViewModel.preview ? "active" : ""}
-                onClick={() => noteViewModel.setPreview(false)}
-              >
-                Write
-              </button>
-              <button
-                type="button"
-                aria-pressed={noteViewModel.preview}
-                className={noteViewModel.preview ? "active" : ""}
-                onClick={() => noteViewModel.setPreview(true)}
-              >
-                Preview
-              </button>
-            </div>
-          </div>
-
-          <div className="text-area-wrapper">
-            {noteViewModel.preview ? (
-              <div className="markdown-preview">
-                <ReactMarkdown>{noteViewModel.notesContent}</ReactMarkdown>
-              </div>
-            ) : (
-              <textarea
-                name="note-content"
-                aria-label="Note content"
-                value={noteViewModel.notesContent}
+      ) :
+        (
+          <>
+            <div className="note-toolbar">
+              <input
+                value={noteViewModel.noteNameInputValue ?? ""}
                 onChange={(event) =>
-                  noteViewModel.setNotesContent(event.target.value)
+                  noteViewModel.setNoteNameInputValue(event.target.value)
                 }
                 onBlur={noteViewModel.handleSaveNote}
+                className="note-name-input"
+                aria-label="Note name"
+                placeholder="Note name here"
               />
-            )}
-          </div>
-        </>
-      )}
+              <div className="note-mode-buttons" aria-label="Note editing mode">
+                <button
+                  type="button"
+                  aria-pressed={!noteViewModel.preview}
+                  className={!noteViewModel.preview ? "active" : ""}
+                  onClick={() => noteViewModel.setPreview(false)}
+                >
+                  Write
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={noteViewModel.preview}
+                  className={noteViewModel.preview ? "active" : ""}
+                  onClick={() => noteViewModel.setPreview(true)}
+                >
+                  Preview
+                </button>
+              </div>
+            </div>
+
+            <div className="text-area-wrapper">
+              {noteViewModel.preview ? (
+                <div className="markdown-preview">
+                  <ReactMarkdown>{noteViewModel.notesContent}</ReactMarkdown>
+                </div>
+              ) : (
+                <textarea
+                  name="note-content"
+                  aria-label="Note content"
+                  value={noteViewModel.notesContent}
+                  onChange={(event) =>
+                    noteViewModel.setNotesContent(event.target.value)
+                  }
+                  onBlur={noteViewModel.handleSaveNote}
+                />
+              )}
+            </div>
+          </>
+        )
+      }
     </div>
   );
 }

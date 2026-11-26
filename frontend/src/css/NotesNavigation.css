@@ -5,7 +5,7 @@
   border-right: 3px solid var(--accent-color);
   padding: 2rem;
   overflow: hidden;
-  max-width: 20rem;
+  max-width: 15rem;
 }
 
 .notes-nav {
@@ -27,7 +27,7 @@
 }
 
 .notes-nav-item-title {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 
 /* nav header */
@@ -146,6 +146,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  max-width: 12rem;
   gap: 1rem;
   padding: 0.75rem;
   border: 3px solid var(--accent-color);
