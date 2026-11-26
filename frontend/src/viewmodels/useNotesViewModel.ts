@@ -10,7 +10,7 @@ type OpenedNotebookInfo = {
 
 export default function useNotesViewModel() {
   const [currentPath, setCurrentPath] = useState("");
-  const [preview, setPreview] = useState(true);
+  const [preview, setPreview] = useState(false); // false is write mode
   const [notesContent, setNotesContentState] = useState("");
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
