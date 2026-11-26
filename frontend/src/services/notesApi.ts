@@ -1,16 +1,8 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
+import type { Note } from "../models/noteModel";
 
 const baseUrl = "http://localhost:3000/note";
-
-export type Note = {
-  id: string;
-  name: string;
-  content: string;
-  notebookId: string;
-  parentId: string | null;
-  deleteTime: string | null;
-};
 
 type NotesResponse = {
   data: {

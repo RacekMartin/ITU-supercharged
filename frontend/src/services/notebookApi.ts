@@ -1,15 +1,8 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
+import type { Notebook } from "../models/notebookModel";
 
 const baseUrl = "http://localhost:3000/notebook";
-
-export type Notebook = {
-  id: string;
-  name: string;
-  colorHex: string | null;
-  deleteTime: string | null;
-  userId: string;
-};
 
 type NotebooksResponse = {
   data: {

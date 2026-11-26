@@ -1,7 +1,9 @@
 // author: Martin Mezei [xmezeim00]
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import notebookApi, { type Notebook } from "../services/notebookApi";
-import notesApi, { type Note } from "../services/notesApi";
+import notebookApi from "../services/notebookApi";
+import notesApi from "../services/notesApi";
+import type { Notebook } from "../models/notebookModel";
+import type { Note } from "../models/noteModel";
 
 type OpenedNotebookInfo = {
   id: string;

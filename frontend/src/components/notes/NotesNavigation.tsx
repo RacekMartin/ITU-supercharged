@@ -7,7 +7,7 @@ import newNoteIcon from "../../assets/new-notebook-icon-badge.png";
 import trashIcon from "../../assets/trash-icon-lines.svg";
 import editIcon from "../../assets/edit-icon.svg";
 import type { NotesViewModel } from "../../viewmodels/useNotesViewModel";
-import type { Note } from "../../services/notesApi";
+import type { Note } from "../../models/noteModel";
 
 type NotesNavigationProps = {
   viewModel: NotesViewModel;
