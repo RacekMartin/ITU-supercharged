@@ -120,10 +120,12 @@ export default function useNotesViewModel() {
     setNavHeading("Your Notebooks")
     setNavContent(notebooks);
     setIsCreateDialogOpen(false);
+    setEditingItem(null);
   };
 
   const handleCreateButtonClick = () => {
     setIsCreateDialogOpen(true);
+    setEditingItem(null);
   };
 
   const handleCloseCreateDialog = () => {
@@ -238,6 +240,7 @@ export default function useNotesViewModel() {
   ) => {
     event.stopPropagation();
     setEditingItem({ type: "notebook", item: notebook });
+    setIsCreateDialogOpen(false);
     setEditName(notebook.name);
     setEditNotebookColor(notebook.colorHex ?? "#164346");
   };
@@ -248,6 +251,7 @@ export default function useNotesViewModel() {
   ) => {
     event.stopPropagation();
     setEditingItem({ type: "note", item: note });
+    setIsCreateDialogOpen(false);
     setEditName(note.name);
   };
 
@@ -325,6 +329,8 @@ export default function useNotesViewModel() {
       setNavContent(notesAfterCreate);
       setNotesContent(newNote.content);
       setNewNoteName("");
+      setPreview(false);
+      setNoteNameInputValue(name);
       setIsCreateDialogOpen(false);
       setErrorMessage(null);
     } catch (error) {
