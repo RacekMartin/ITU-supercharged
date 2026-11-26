@@ -1,6 +1,6 @@
 // author: Martin Mezei [xmezeim00]
-import "../css/NotesTextArea.css";
-import type { NotesViewModel } from "../viewmodels/useNotesViewModel";
+import "../../css/NotesTextArea.css";
+import type { NotesViewModel } from "../../viewmodels/useNotesViewModel";
 import ReactMarkdown from "react-markdown";
 
 type NoteTextAreaProps = {
