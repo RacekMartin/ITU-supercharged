@@ -81,8 +81,4 @@ model Note {
 
   notebookId String
   notebook   Notebook @relation(fields: [notebookId], references: [id])
-
-  parentId      String?
-  parentNote    Note?   @relation("NotePageLikeHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
-  childrenNotes Note[]  @relation("NotePageLikeHierarchy")
 }
