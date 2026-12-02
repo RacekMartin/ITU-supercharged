@@ -15,7 +15,7 @@ export type NotebookDraft = {
 
 export function createNotebookDraft(userId: string): NotebookDraft {
   return {
-    name: "New notebook",
+    name: "New Notebook",
     colorHex: "#164346",
     userId,
   };

@@ -16,7 +16,7 @@ export type NoteDraft = {
 
 export function createNoteDraft(notebookId: string): NoteDraft {
   return {
-    name: "New note",
+    name: "New Note",
     content: "",
     notebookId,
   };
