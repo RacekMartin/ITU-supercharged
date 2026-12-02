@@ -37,7 +37,16 @@ async function getDeletedNotebookNotes(notebookId: string): Promise<Note[]> {
   }
 
   const result = (await response.json()) as NotesResponse;
-  return result.data.notes;
+
+  // filter out those that where deleted 15 days or earlier prior to this current fetch to simulate a full delete
+  // typically this would be done on the backend but for this project the backend is too simple to handle automatic
+  // deletion of softdeleted items
+  const cutoff = Date.now() - 15 * 24 * 60 * 60 * 1000;
+  const notFullyDeleted = result.data.notes.filter(
+    note => note.deleteTime !== null && new Date(note.deleteTime).getTime() >= cutoff,
+  );
+
+  return notFullyDeleted;
 }
 
 async function createNote(

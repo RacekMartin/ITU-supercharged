@@ -37,7 +37,13 @@ async function getDeletedNotebooks(userId: string): Promise<Notebook[]> {
   }
 
   const result = (await response.json()) as NotebooksResponse;
-  return result.data.notebooks;
+
+  const cutoff = Date.now() - 15 * 24 * 60 * 60 * 1000;
+  const notFullyDeleted = result.data.notebooks.filter(
+    notebook => notebook.deleteTime !== null && new Date(notebook.deleteTime).getTime() >= cutoff,
+  );
+
+  return notFullyDeleted;
 }
 
 async function createNotebook(
