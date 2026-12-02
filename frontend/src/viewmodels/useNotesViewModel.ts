@@ -2,8 +2,16 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import notebookApi from "../services/notebookApi";
 import notesApi from "../services/notesApi";
-import type { Notebook } from "../models/notebookModel";
-import type { Note } from "../models/noteModel";
+import {
+  createNotebookDraft,
+  type Notebook,
+  type NotebookDraft,
+} from "../models/notebookModel";
+import {
+  createNoteDraft,
+  type Note,
+  type NoteDraft,
+} from "../models/noteModel";
 
 type OpenedNotebookInfo = {
   id: string;
@@ -35,9 +43,9 @@ export default function useNotesViewModel() {
     useState<null | OpenedNotebookInfo>(null);
   const [openedNote, setOpenedNote] = useState<null | OpenedNoteInfo>(null);
   const [noteNameInputValue, setNoteNameInputValue] = useState<string | null>(null);
-  const [newNotebookName, setNewNotebookName] = useState("");
-  const [newNoteName, setNewNoteName] = useState("");
-  const [newNotebookColor, setNewNotebookColor] = useState("#164346");
+  const [newNotebookDraft, setNewNotebookDraft] =
+    useState<NotebookDraft | null>(null);
+  const [newNoteDraft, setNewNoteDraft] = useState<NoteDraft | null>(null);
   const [editName, setEditName] = useState("");
   const [editNotebookColor, setEditNotebookColor] = useState("#164346");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -144,39 +152,51 @@ export default function useNotesViewModel() {
   };
 
   const handleCreateButtonClick = () => {
+    if (openedNotebook !== null) {
+      setNewNoteDraft(createNoteDraft(openedNotebook.id));
+      setNewNotebookDraft(null);
+    } else {
+      setNewNotebookDraft(createNotebookDraft(userId ?? ""));
+      setNewNoteDraft(null);
+    }
     setIsCreateDialogOpen(true);
     setEditingItem(null);
   };
 
   const handleCloseCreateDialog = () => {
     setIsCreateDialogOpen(false);
+    setNewNotebookDraft(null);
+    setNewNoteDraft(null);
   };
 
   const handleCreateNotebook = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const name = newNotebookName.trim();
-    if (!name) {
+    if (newNotebookDraft === null) {
       return;
     }
 
-    if (!userId) {
+    const draft = {
+      ...newNotebookDraft,
+      name: newNotebookDraft.name.trim(),
+    };
+
+    if (!draft.name) {
+      return;
+    }
+
+    if (!draft.userId) {
       setErrorMessage("Please log in before creating a notebook.");
       return;
     }
 
     try {
-      const createdNotebook = await notebookApi.createNotebook(
-        name,
-        newNotebookColor,
-        userId,
-      );
+      const createdNotebook = await notebookApi.createNotebook(draft);
       setNotebooks((currentNotebooks) => [
         ...currentNotebooks,
         createdNotebook,
       ]);
-      setNewNotebookName("");
-      setNewNotebookColor("#164346");
+      setNewNotebookDraft(null);
       setIsCreateDialogOpen(false);
       setErrorMessage(null);
     } catch (error) {
@@ -372,29 +392,34 @@ export default function useNotesViewModel() {
   const handleCreateNote = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (newNoteDraft === null) {
+      return;
+    }
+
     if (openedNotebook === null) {
       throw new Error("Cannot create a note without an opened notebook.");
     }
 
-    const name = newNoteName.trim();
-    if (!name) {
+    const draft = {
+      ...newNoteDraft,
+      name: newNoteDraft.name.trim(),
+    };
+
+    if (!draft.name) {
       return;
     }
 
     try {
-      const newNote = await notesApi.createNote(
-        name,
-        openedNotebook.id,
-      );
+      const newNote = await notesApi.createNote(draft);
 
       const notesAfterCreate = [...notes, newNote];
 
       setNotes(notesAfterCreate);
       setNavContent(notesAfterCreate);
       setNotesContent(newNote.content);
-      setNewNoteName("");
+      setNewNoteDraft(null);
       setPreview(false);
-      setNoteNameInputValue(name);
+      setNoteNameInputValue(draft.name);
       setIsCreateDialogOpen(false);
       setErrorMessage(null);
     } catch (error) {
@@ -458,12 +483,10 @@ export default function useNotesViewModel() {
     handleCloseEditDialog,
     isCreateDialogOpen,
     editingItem,
-    newNotebookName,
-    setNewNotebookName,
-    newNoteName,
-    setNewNoteName,
-    newNotebookColor,
-    setNewNotebookColor,
+    newNotebookDraft,
+    setNewNotebookDraft,
+    newNoteDraft,
+    setNewNoteDraft,
     editName,
     setEditName,
     editNotebookColor,
