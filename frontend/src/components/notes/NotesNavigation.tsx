@@ -59,14 +59,18 @@ export default function NotesNavigation({
                 placeholder={`Type ${noteViewModel.openedNotebook !== null ? "note" : "notebook"} name here...`}
                 value={
                   noteViewModel.openedNotebook !== null
-                    ? noteViewModel.newNoteName
-                    : noteViewModel.newNotebookName
+                    ? noteViewModel.newNoteDraft?.name ?? ""
+                    : noteViewModel.newNotebookDraft?.name ?? ""
                 }
                 onChange={(event) => {
                   if (noteViewModel.openedNotebook !== null) {
-                    noteViewModel.setNewNoteName(event.target.value);
+                    noteViewModel.setNewNoteDraft((draft) =>
+                      draft ? { ...draft, name: event.target.value } : draft,
+                    );
                   } else {
-                    noteViewModel.setNewNotebookName(event.target.value);
+                    noteViewModel.setNewNotebookDraft((draft) =>
+                      draft ? { ...draft, name: event.target.value } : draft,
+                    );
                   }
                 }}
                 required
@@ -79,9 +83,13 @@ export default function NotesNavigation({
               {!noteViewModel.openedNotebook && (
                 <input
                   type="color"
-                  value={noteViewModel.newNotebookColor}
+                  value={noteViewModel.newNotebookDraft?.colorHex ?? "#164346"}
                   onChange={(event) =>
-                    noteViewModel.setNewNotebookColor(event.target.value)
+                    noteViewModel.setNewNotebookDraft((draft) =>
+                      draft
+                        ? { ...draft, colorHex: event.target.value }
+                        : draft,
+                    )
                   }
                   aria-label="Notebook color"
                 />

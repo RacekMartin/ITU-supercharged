@@ -1,6 +1,6 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
-import type { Note } from "../models/noteModel";
+import type { Note, NoteDraft } from "../models/noteModel";
 
 const baseUrl = "http://localhost:3000/note";
 
@@ -41,13 +41,12 @@ async function getDeletedNotebookNotes(notebookId: string): Promise<Note[]> {
 }
 
 async function createNote(
-  name: string,
-  notebookId: string,
+  draft: NoteDraft,
 ): Promise<Note> {
   const response = await fetch(baseUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, content: "", notebookId }),
+    body: JSON.stringify(draft),
   });
   if (!response.ok) {
     throw new ApiError("Unable to create note.", response.status);

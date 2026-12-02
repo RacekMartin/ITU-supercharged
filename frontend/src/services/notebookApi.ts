@@ -1,6 +1,6 @@
 // author: Martin Mezei [xmezeim00]
 import { ApiError } from "../errors/errors";
-import type { Notebook } from "../models/notebookModel";
+import type { Notebook, NotebookDraft } from "../models/notebookModel";
 
 const baseUrl = "http://localhost:3000/notebook";
 
@@ -41,14 +41,12 @@ async function getDeletedNotebooks(userId: string): Promise<Notebook[]> {
 }
 
 async function createNotebook(
-  name: string,
-  colorHex: string,
-  userId: string,
+  draft: NotebookDraft,
 ): Promise<Notebook> {
   const response = await fetch(baseUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, colorHex, userId }),
+    body: JSON.stringify(draft),
   });
 
   if (!response.ok) {
