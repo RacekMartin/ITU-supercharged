@@ -1,11 +1,12 @@
 // author: Adam Ivan [xivanad00]
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import type { Task } from "../models/taskModel.ts";
 import type { Category } from "../models/categoryModel.ts";
 import type { TaskViewData } from "../models/taskViewDataModel.ts";
 import taskApi from "../services/taskApi";
 import categoryApi from "../services/categoryApi";
+import type { TaskSubsection } from "../types/taskTypes.ts";
 
 export function useTaskViewModel(userId: string) {
   const [tasks, setTasks] = useState<TaskViewData[]>([]);
@@ -158,6 +159,8 @@ export function useTaskViewModel(userId: string) {
     try {
       await taskApi.updateTask(id, updates);
 
+      const todayTime = new Date().setHours(0, 0, 0, 0);
+
       setTasks((prev) =>
         prev.map((t) => {
           if (t.id === id) {
@@ -165,9 +168,18 @@ export function useTaskViewModel(userId: string) {
               updates.categoryId !== undefined
                 ? updates.categoryId
                 : t.categoryId;
+            const updatedDeadline =
+              updates.deadline !== undefined ? updates.deadline : t.deadline;
+            const updatedIsCompleted =
+              updates.isCompleted !== undefined
+                ? updates.isCompleted
+                : t.isCompleted;
             return {
               ...t,
               ...updates,
+              isOverdue: updatedDeadline
+                ? updatedDeadline.getTime() < todayTime && !updatedIsCompleted
+                : false,
               category:
                 categories.find((c) => c.id === updatedCategoryId) || null,
             };
@@ -190,6 +202,96 @@ export function useTaskViewModel(userId: string) {
       console.error("Failed to delete task", error);
     }
   };
+
+  const taskSubsections = useMemo<TaskSubsection[]>(() => {
+    if (activeSection === "Tomorrow") {
+      return [];
+    }
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const tomorrowStart = new Date(todayStart);
+    tomorrowStart.setDate(todayStart.getDate() + 1);
+
+    const dayAfterTomorrowStart = new Date(todayStart);
+    dayAfterTomorrowStart.setDate(todayStart.getDate() + 2);
+
+    const next7DaysEnd = new Date(todayStart);
+    next7DaysEnd.setDate(todayStart.getDate() + 8);
+
+    const overdue: TaskViewData[] = [];
+    const today: TaskViewData[] = [];
+    const tomorrow: TaskViewData[] = [];
+    const next7Days: TaskViewData[] = [];
+    const later: TaskViewData[] = [];
+    const noDate: TaskViewData[] = [];
+
+    for (const task of tasks) {
+      if (!task.deadline) {
+        noDate.push(task);
+        continue;
+      }
+
+      const deadlineTime = task.deadline.getTime();
+
+      if (deadlineTime < todayStart.getTime()) {
+        overdue.push(task);
+      } else if (deadlineTime < tomorrowStart.getTime()) {
+        today.push(task);
+      } else if (activeSection === "Next 7 Days") {
+        if (deadlineTime < dayAfterTomorrowStart.getTime()) {
+          tomorrow.push(task);
+        } else {
+          later.push(task);
+        }
+      } else if (activeSection === "All") {
+        if (deadlineTime < next7DaysEnd.getTime()) {
+          next7Days.push(task);
+        } else {
+          later.push(task);
+        }
+      }
+    }
+
+    let grouped: TaskSubsection[];
+
+    if (activeSection === "Today") {
+      grouped = [
+        { id: "overdue", title: "Overdue", tasks: overdue },
+        { id: "today", title: "Today", tasks: today },
+      ];
+    } else if (activeSection === "Next 7 Days") {
+      grouped = [
+        { id: "overdue", title: "Overdue", tasks: overdue },
+        { id: "today", title: "Today", tasks: today },
+        { id: "tomorrow", title: "Tomorrow", tasks: tomorrow },
+        { id: "later", title: "Later", tasks: later },
+      ];
+    } else {
+      grouped = [
+        { id: "overdue", title: "Overdue", tasks: overdue },
+        { id: "today", title: "Today", tasks: today },
+        { id: "next-7-days", title: "Next 7 Days", tasks: next7Days },
+        { id: "later", title: "Later", tasks: later },
+        { id: "no-date", title: "No Date", tasks: noDate },
+      ];
+    }
+
+    const sortByDeadline = (a: TaskViewData, b: TaskViewData) => {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
+      return a.deadline.getTime() - b.deadline.getTime();
+    };
+
+    return grouped
+      .filter((subsection) => subsection.tasks.length > 0)
+      .map((subsection) => ({
+        ...subsection,
+        tasks: [...subsection.tasks].sort(sortByDeadline),
+      }));
+  }, [tasks, activeSection]);
 
   const createCategory = async () => {
     const defaultName = "New Category";
@@ -264,6 +366,7 @@ export function useTaskViewModel(userId: string) {
     createTask,
     updateTask,
     deleteTask,
+    taskSubsections,
     categories,
     createCategory,
     updateCategory,
