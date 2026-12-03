@@ -8,6 +8,7 @@ import {
   weekdayName,
 } from "../utils/dateUtils";
 import "../css/DayPanel.css";
+import { textColorFor } from "../utils/eventColors";
 
 const HOUR_PX = 34;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -99,19 +100,26 @@ export default function DayPanel({ date, events, onAdd, onEdit }: Props) {
             {layout(events).map(({ e, col, cols }) => {
               const s = timeToMinutes(e.start);
               const len = Math.max(timeToMinutes(e.end) - s, 30);
+              const label = e.title || "(untitled)";
+              const heightPx = (len / 60) * HOUR_PX;
+              const maxLines = Math.max(1, Math.floor((heightPx - 4) / 13.2));
               return (
                 <button
                   key={e.id}
                   className="day-event"
+                  title={label}
                   style={{
                     top: (s / 60) * HOUR_PX,
                     height: (len / 60) * HOUR_PX,
                     left: `${(col / cols) * 100}%`,
                     width: `${100 / cols}%`,
-                  }}
+                    background: e.colorHex,
+                    color: textColorFor(e.colorHex),
+                    "--lines": maxLines,
+                  }as React.CSSProperties}
                   onClick={() => onEdit(e)}
                 >
-                  {e.title || "(untitled)"}
+                  <span className="day-event-title">{label}</span>
                 </button>
               );
             })}

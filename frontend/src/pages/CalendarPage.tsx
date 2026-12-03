@@ -1,13 +1,13 @@
 // author: Juraj Cechvala [xcechvj00]
 import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
+import Navigation from "../components/Navigation";
 import CalendarGrid from "../components/CalendarGrid";
 import DayPanel from "../components/DayPanel";
 import EventForm from "../components/EventForm";
 import { useCalendarViewModel } from "../viewmodels/useCalendarViewModel";
 import { toKey } from "../utils/dateUtils";
 import "../css/CalendarPage.css";
-import Navigation from "../components/Navigation";
 
 const MIN_PCT = 20;
 const MAX_PCT = 50;
@@ -42,19 +42,20 @@ export default function CalendarPage() {
   return (
     <div className="calendar-layout">
       <Navigation />
+
       <div
         className="calendar-page"
         ref={pageRef}
-        style={{
-          gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)`,
-        }}
+        style={{ gridTemplateColumns: `minmax(0, 1fr) 6px max(240px, ${sidePct}%)` }}
       >
         <CalendarGrid
+          viewMode={vm.viewMode}
           viewDate={vm.viewDate}
           today={vm.today}
           selectedDate={vm.selectedDate}
           eventsByDay={vm.eventsByDay}
-          onChangeMonth={vm.changeMonth}
+          onStep={vm.step}
+          onChangeViewMode={vm.changeViewMode}
           onPickMonth={vm.goToMonth}
           onToday={vm.goToToday}
           onSelectDay={vm.selectDay}
@@ -83,23 +84,22 @@ export default function CalendarPage() {
               onEdit={vm.editEvent}
             />
           )}
-          {vm.panel.type === "event" && (
+          {vm.editingEvent && (
             <EventForm
-              key={vm.panel.draft.id ?? "new"}
-              initial={vm.panel.draft}
-              onSave={vm.saveEvent}
+              key={vm.editingEvent.id}
+              event={vm.editingEvent}
+              onChange={vm.updateEvent}
               onDelete={vm.deleteEvent}
               onBack={vm.backToDay}
             />
           )}
         </aside>
       </div>
+
       {vm.errorMessage && (
         <div className="cal-error" role="alert">
           {vm.errorMessage}
-          <button onClick={vm.clearError} aria-label="Dismiss">
-            ✕
-          </button>
+          <button onClick={vm.clearError} aria-label="Dismiss">✕</button>
         </div>
       )}
     </div>

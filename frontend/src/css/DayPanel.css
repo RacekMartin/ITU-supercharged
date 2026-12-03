@@ -64,11 +64,14 @@
   pointer-events: none;
 }
 .day-event {
+  container-type: size;
   position: absolute;
   box-sizing: border-box;
-  padding: 4px 6px;
+  display: flex;
+  align-items: flex-start;
+  padding: 2px 5px;
   text-align: left;
-  font-size: 0.7rem;
+  overflow-wrap: anywhere;
   background: var(--cal-teal);
   color: var(--cal-text);
   border: 1px solid var(--cal-bg);
@@ -76,6 +79,7 @@
   overflow: hidden;
   pointer-events: auto;
   cursor: pointer;
+  text-overflow: ellipsis;
 }
 .day-event:hover {
   filter: brightness(1.25);
@@ -97,4 +101,29 @@
 }
 .fab:hover {
   filter: brightness(1.15);
+}
+
+.day-event-title {
+  min-width: 0;
+  width: 100%;
+}
+
+.day-event .day-event-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 2); /* zalamuje text a na poslednom riadku dá "..." */
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* keď je event nízky (napr. 30 min pri malom HOUR_PX) alebo veľmi úzky pri prekrývaní */
+@container (max-height: 25px) {
+  .day-event .day-event-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+  }
 }

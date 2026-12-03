@@ -6,4 +6,5 @@ export interface CalendarEvent {
   start: string; // "HH:MM"
   end: string; // "HH:MM"
   description: string;
+  colorHex: string; // "#rrggbb"
 }

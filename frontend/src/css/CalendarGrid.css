@@ -1,6 +1,6 @@
 /* author: Juraj Cechvala [xcechvj00] */
 .cal-main {
-  container-type: inline-size; /* aby @container nizsie vedel reagovat na sirku kalendara */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -10,19 +10,19 @@
   background: var(--cal-bg);
 }
 
+/* hlavicka: [prazdne | nadpis v strede | ovladanie vpravo] */
 .cal-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin-bottom: 14px;
 }
-.cal-header > .mp {
-  grid-column: 2;
-}
+.cal-header > .mp { grid-column: 2; }
 .cal-nav {
   grid-column: 3;
   justify-self: end;
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -33,37 +33,42 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.cal-btn:hover {
-  filter: brightness(1.15);
-}
-.cal-btn--arrow {
-  width: 24px;
-  height: 24px;
-}
-.cal-btn--today {
-  padding: 0 18px;
-  height: 24px;
-  font-size: 0.75rem;
-}
+.cal-btn:hover { filter: brightness(1.15); }
+.cal-btn--arrow { width: 24px; height: 24px; }
+.cal-btn--today { padding: 0 18px; height: 24px; font-size: 0.75rem; }
 
-.cal-weekdays,
-.cal-grid {
+/* prepinac Month / Week */
+.cal-toggle {
+  display: flex;
+  margin-right: 8px;
+  border: 1px solid var(--cal-teal);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cal-toggle-btn {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  color: var(--cal-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cal-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.cal-toggle-btn--active,
+.cal-toggle-btn--active:hover { background: var(--cal-teal); }
+
+.cal-weekdays, .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
 }
-.cal-weekdays {
-  font-size: 0.75rem;
-  padding: 0 6px 4px;
-}
-.cal-grid {
-  flex: 1;
-  min-height: 0;
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-}
+.cal-weekdays { font-size: 0.75rem; padding: 0 6px 4px; }
+.cal-grid { flex: 1; min-height: 0; grid-template-rows: repeat(6, minmax(0, 1fr)); }
+.cal-grid--week { grid-template-rows: minmax(0, 1fr); }
 
 .cal-cell {
-  container-type: inline-size; /* aby sa dal skryt text taskov v uzkych bunkach */
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -78,15 +83,10 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.cal-cell:hover {
-  border-color: var(--cal-teal);
-}
-.cal-cell--outside {
-  background: var(--cal-cell-out);
-}
-.cal-cell--selected {
-  border-color: var(--cal-red);
-}
+.cal-grid--week .cal-cell { overflow-y: auto; }   /* v tyzdni sa zobrazia vsetky eventy dna */
+.cal-cell:hover { border-color: var(--cal-teal); }
+.cal-cell--outside { background: var(--cal-cell-out); }
+.cal-cell--selected { border-color: var(--cal-red); }
 
 .cal-daynum {
   align-self: flex-start;
@@ -99,12 +99,10 @@
   border-radius: 9px;
   box-sizing: border-box;
 }
-.cal-daynum--today {
-  background: var(--cal-red);
-  color: var(--cal-text);
-}
+.cal-daynum--today { background: var(--cal-red); color: var(--cal-text); }
 
 .cal-chip {
+  flex: none;
   padding: 1px 6px;
   font-size: 0.65rem;
   color: var(--cal-text);
@@ -114,49 +112,35 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cal-more {
-  height: 4px;
-  flex: none;
-  background: var(--cal-teal);
-  border-radius: 2px;
+.cal-grid--week .cal-chip { white-space: normal; overflow-wrap: anywhere; }
+.cal-more { height: 4px; flex: none; background: var(--cal-teal); border-radius: 2px; }
+
+.cal-grid--week .cal-chip {
+  height: 30px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;     /* max 2 riadky textu, potom "..." */
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* uzka bunka (< 40 px): z tasku ostane len farebny prouzok bez textu */
-@container (max-width: 40px) {
-  .cal-chip {
-    height: 6px;
-    padding: 0;
-    font-size: 0;
-  }
+@container (max-width: 40px) or (max-height: 60px) {
+  .cal-chip { height: 6px; padding: 0; font-size: 0; }
 }
 
-/* uzsi kalendar (< 560 px): nadpis vlavo, tlacidla vpravo */
-@container (max-width: 560px) {
-  .cal-header {
-    grid-template-columns: 1fr auto;
-  }
-  .cal-header > .mp {
-    grid-column: 1;
-    justify-self: start;
-  }
-  .cal-nav {
-    grid-column: 2;
-  }
-  .mp-trigger {
-    font-size: 1.4rem;
-  }
+/* uzsi kalendar (< 780 px): nadpis vlavo, ovladanie vpravo, v jednom riadku */
+@container (max-width: 780px) {
+  .cal-header { grid-template-columns: 1fr auto; }
+  .cal-header > .mp { grid-column: 1; justify-self: start; }
+  .cal-nav { grid-column: 2; }
+  .mp-trigger { font-size: 1.4rem; }
 }
 
-/* veľmi úzky kalendár (< 300 px): nadpis a tlacidla pod seba */
-@container (max-width: 300px) {
-  .cal-header {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 8px;
-  }
+/* velmi uzky kalendar (< 500 px): ovladanie pod nadpisom */
+@container (max-width: 500px) {
+  .cal-header { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
   .cal-header > .mp,
-  .cal-nav {
-    grid-column: 1;
-    justify-self: center;
-  }
+  .cal-nav { grid-column: 1; justify-self: center; }
 }
