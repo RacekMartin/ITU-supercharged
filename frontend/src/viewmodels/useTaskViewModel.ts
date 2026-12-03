@@ -158,6 +158,8 @@ export function useTaskViewModel(userId: string) {
     try {
       await taskApi.updateTask(id, updates);
 
+      const todayTime = new Date().setHours(0, 0, 0, 0);
+
       setTasks((prev) =>
         prev.map((t) => {
           if (t.id === id) {
@@ -165,9 +167,18 @@ export function useTaskViewModel(userId: string) {
               updates.categoryId !== undefined
                 ? updates.categoryId
                 : t.categoryId;
+            const updatedDeadline =
+              updates.deadline !== undefined ? updates.deadline : t.deadline;
+            const updatedIsCompleted =
+              updates.isCompleted !== undefined
+                ? updates.isCompleted
+                : t.isCompleted;
             return {
               ...t,
               ...updates,
+              isOverdue: updatedDeadline
+                ? updatedDeadline.getTime() < todayTime && !updatedIsCompleted
+                : false,
               category:
                 categories.find((c) => c.id === updatedCategoryId) || null,
             };
