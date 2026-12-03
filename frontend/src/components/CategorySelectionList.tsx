@@ -5,24 +5,7 @@ import "../css/CategorySelectionList.css";
 import type { Category } from "../models/categoryModel";
 import trashIcon from "../assets/trash-icon-lines.svg";
 import { useState } from "react";
-
-// TODO: function copied from ToDoListPage.tsx, should probably make it its own file or something later
-function getContrastColor(hexColor: string | null): string {
-  if (!hexColor) return "#ffffff"; // Default text color if no background color is provided
-
-  // Remove the hash if it exists
-  const hex = hexColor.replace("#", "");
-
-  // Parse RGB values
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-
-  // Return black for bright colors, white for dark colors
-  return yiq >= 128 ? "#000000" : "#ffffff";
-}
+import { getContrastColor } from "../utils/getContrastColor";
 
 export function CategorySelectionList({
   categories,
@@ -122,6 +105,9 @@ function CategoryItemDetail({
               ? "category-color-picker category-control-locked"
               : "category-color-picker"
           }
+          style={{
+            color: textColor,
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           ⚙
@@ -143,7 +129,13 @@ function CategoryItemDetail({
           }}
           title="Delete category"
         >
-          <img src={trashIcon} alt="Delete" className="task-delete-icon" />
+          <img
+            src={trashIcon}
+            alt="Delete"
+            style={{
+              filter: textColor === "#000000" ? "brightness(0)" : "none",
+            }}
+          />
         </button>
       </div>
     </div>

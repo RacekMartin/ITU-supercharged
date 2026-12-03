@@ -278,7 +278,19 @@ export function useTaskViewModel(userId: string) {
       ];
     }
 
-    return grouped.filter((subsection) => subsection.tasks.length > 0);
+    const sortByDeadline = (a: TaskViewData, b: TaskViewData) => {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
+      return a.deadline.getTime() - b.deadline.getTime();
+    };
+
+    return grouped
+      .filter((subsection) => subsection.tasks.length > 0)
+      .map((subsection) => ({
+        ...subsection,
+        tasks: [...subsection.tasks].sort(sortByDeadline),
+      }));
   }, [tasks, activeSection]);
 
   const createCategory = async () => {
