@@ -7,6 +7,8 @@ import type { TaskViewData } from "../models/taskViewDataModel.ts";
 import { useTaskViewModel } from "../viewmodels/useTaskViewModel.ts";
 import trashIcon from "../assets/trash-icon-lines.svg";
 import { CategorySelectionList } from "../components/CategorySelectionList.tsx";
+import type { TaskSubsection } from "../types/taskTypes.ts";
+import { useState } from "react";
 
 function getContrastColor(hexColor: string | null): string {
   if (!hexColor) return "#ffffff"; // Default text color if no background color is provided
@@ -47,6 +49,7 @@ export function TaskDashboard() {
     createTask,
     updateTask,
     deleteTask,
+    taskSubsections,
     categories,
     createCategory,
     updateCategory,
@@ -73,6 +76,7 @@ export function TaskDashboard() {
       <TaskList
         section={activeSection}
         tasks={processedTasks}
+        subsections={taskSubsections}
         onTaskSelect={selectTask}
         onCreateTask={createTask}
         onUpdateTask={updateTask}
@@ -204,16 +208,32 @@ function formatTimeSpent(seconds: number | undefined | null): string | null {
 function TaskList({
   section,
   tasks,
+  subsections,
   onTaskSelect,
   onCreateTask,
   onUpdateTask,
 }: {
   section: string;
   tasks: TaskViewData[];
+  subsections: TaskSubsection[];
   onTaskSelect: (id: string) => void;
   onCreateTask: () => void;
   onUpdateTask: (id: string, updates: Partial<Task>) => void;
 }) {
+  const [collapsedSections, setCollapsedSections] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleSubsection = (id: string) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const usesSubsections =
+    section === "All" || section === "Next 7 Days" || section === "Today";
+
   return (
     <section className="task-list-column">
       <h2 className="task-list-title">{section}</h2>
@@ -222,59 +242,113 @@ function TaskList({
         Add new task...
       </button>
 
-      <ul className="todo-list">
-        {tasks.map((task) => (
-          <li
-            className="todo-item task-card"
-            key={task.id}
-            onClick={() => onTaskSelect(task.id)}
-          >
-            <input
-              type="checkbox"
-              checked={task.isCompleted}
-              onChange={(e) =>
-                onUpdateTask(task.id, { isCompleted: e.target.checked })
-              }
-              onClick={(e) => e.stopPropagation()}
+      {usesSubsections ? (
+        <div className="task-subsections-container">
+          {subsections.map((sub) => {
+            const collapseKey = `${section}-${sub.id}`;
+            const isCollapsed = !!collapsedSections[collapseKey];
+
+            return (
+              <div className="task-subsection" key={sub.id}>
+                <button
+                  type="button"
+                  className={`task-subsection-header ${sub.id === "overdue" ? "task-subsection-header-overdue" : ""}`}
+                  onClick={() => toggleSubsection(collapseKey)}
+                  aria-expanded={!isCollapsed}
+                >
+                  <span
+                    className={`task-subsection-chevron ${isCollapsed ? "collapsed" : ""}`}
+                  >
+                    ▾
+                  </span>
+                  <span className="task-subsection-title">{sub.title}</span>
+                  <span className="task-subsection-count">
+                    {sub.tasks.length}
+                  </span>
+                </button>
+
+                {!isCollapsed && (
+                  <ul className="todo-list task-subsection-list">
+                    {sub.tasks.map((task) => (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        onTaskSelect={onTaskSelect}
+                        onUpdateTask={onUpdateTask}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <ul className="todo-list">
+          {tasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              onTaskSelect={onTaskSelect}
+              onUpdateTask={onUpdateTask}
             />
-            <span className={task.isCompleted ? "completed" : ""}>
-              {task.name}
-            </span>
-
-            {task.category && (
-              <span
-                className="task-category-tag"
-                style={{
-                  backgroundColor: task.category.colorHex || "#475569",
-                  color: getContrastColor(task.category.colorHex),
-                }}
-              >
-                {task.category.name}
-              </span>
-            )}
-
-            <button
-              className={`important-toggle-button ${task.isImportant ? "important-active" : "important-inactive"}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onUpdateTask(task.id, { isImportant: !task.isImportant });
-              }}
-              title={task.isImportant ? "Remove Important" : "Make Important"}
-            >
-              {task.isImportant ? "★" : "☆"}
-            </button>
-
-            {task.deadline && (
-              <span
-                className={task.isOverdue ? "task-date-overdue" : "task-date"}
-              >
-                {task.deadline.toLocaleDateString()}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+function TaskItem({
+  task,
+  onTaskSelect,
+  onUpdateTask,
+}: {
+  task: TaskViewData;
+  onTaskSelect: (id: string) => void;
+  onUpdateTask: (id: string, updates: Partial<Task>) => void;
+}) {
+  return (
+    <li className="todo-item task-card" onClick={() => onTaskSelect(task.id)}>
+      <input
+        type="checkbox"
+        checked={task.isCompleted}
+        onChange={(e) =>
+          onUpdateTask(task.id, { isCompleted: e.target.checked })
+        }
+        onClick={(e) => e.stopPropagation()}
+      />
+      <span className={task.isCompleted ? "completed" : ""}>{task.name}</span>
+
+      {task.category && (
+        <span
+          className="task-category-tag"
+          style={{
+            backgroundColor: task.category.colorHex || "#475569",
+            color: getContrastColor(task.category.colorHex),
+          }}
+        >
+          {task.category.name}
+        </span>
+      )}
+
+      <button
+        className={`important-toggle-button ${task.isImportant ? "important-active" : "important-inactive"}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onUpdateTask(task.id, { isImportant: !task.isImportant });
+        }}
+        title={task.isImportant ? "Remove Important" : "Make Important"}
+      >
+        {task.isImportant ? "★" : "☆"}
+      </button>
+
+      {task.deadline && (
+        <span className={task.isOverdue ? "task-date-overdue" : "task-date"}>
+          {task.deadline.toLocaleDateString()}
+        </span>
+      )}
+    </li>
   );
 }
 

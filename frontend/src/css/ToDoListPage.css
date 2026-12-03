@@ -204,6 +204,91 @@ body,
   margin-left: 0.5rem;
 }
 
+.task-subsections-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.task-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-subsection-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  background-color: rgba(22, 67, 70, 0.35);
+  border: 1px solid #164346;
+  border-radius: 8px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s ease-in-out;
+}
+
+.task-subsection-header:hover {
+  background-color: #164346;
+  box-shadow:
+    0 0 10px rgba(22, 67, 70, 0.6),
+    0 0 20px rgba(22, 67, 70, 0.3);
+}
+
+.task-subsection-header-overdue {
+  background-color: rgba(123, 36, 30, 0.35);
+  border-color: #7b241e;
+  color: #ef4444;
+}
+
+.task-subsection-header-overdue:hover {
+  background-color: rgba(123, 36, 30, 0.65);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+}
+
+.task-subsection-chevron {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  transition: transform 0.15s ease-in-out;
+}
+
+.task-subsection-header-overdue .task-subsection-chevron {
+  color: #ef4444;
+}
+
+.task-subsection-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.task-subsection-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid #164346;
+  border-radius: 12px;
+  background-color: #182b30;
+  color: #cbd5e1;
+}
+
+.task-subsection-header-overdue .task-subsection-count {
+  border-color: #7b241e;
+  color: #ef4444;
+}
+
+.task-subsection-list {
+  margin: 0;
+}
+
 /* === Task Detail Components === */
 .task-detail-placeholder {
   margin: auto;
