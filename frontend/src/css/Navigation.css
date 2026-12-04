@@ -61,6 +61,7 @@ nav {
   align-items: center;
   gap: 0.5rem;
   transition: var(--default-transition-time);
+  text-decoration: none;
 }
 
 .nav-item img {

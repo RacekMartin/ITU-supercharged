@@ -29,32 +29,24 @@ export default function Navigation() {
           <b>supercharged</b>
         </p>
       </div>
-      <hr className="breaking-line"></hr>
+      <hr className="breaking-line" />
       <nav>
-        <div className="nav-item">
+        <Link className="nav-item" to="/notes">
           <img src={useThinIcons ? notesIconThin : notesIcon} alt="" />
-          <Link className="nav-link" to="/notes">
-            Notes
-          </Link>
-        </div>
-        <div className="nav-item">
+          <span className="nav-link">Notes</span>
+        </Link>
+        <Link className="nav-item" to="/pomodoro">
           <img src={useThinIcons ? pomodoroIconThin : pomodoroIcon} alt="" />
-          <Link className="nav-link" to="/pomodoro">
-            Pomodoro
-          </Link>
-        </div>
-        <div className="nav-item">
+          <span className="nav-link">Pomodoro</span>
+        </Link>
+        <Link className="nav-item" to="/task">
           <img src={useThinIcons ? todoIconThin : todoIcon} alt="" />
-          <Link className="nav-link" to="/task">
-            To-do List
-          </Link>
-        </div>
-        <div className="nav-item">
+          <span className="nav-link">To-do List</span>
+        </Link>
+        <Link className="nav-item" to="/calendar">
           <img src={useThinIcons ? calendarIconThin : calendarIcon} alt="" />
-          <Link className="nav-link" to="/calendar">
-            Calendar
-          </Link>
-        </div>
+          <span className="nav-link">Calendar</span>
+        </Link>
       </nav>
     </div>
   );
