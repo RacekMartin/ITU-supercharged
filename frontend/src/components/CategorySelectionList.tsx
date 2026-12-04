@@ -1,5 +1,6 @@
 /*Author: Adam Ivan, xivanad00 */
-/*Note by xracekm00: I added isLocked which is required in pomodoro page*/
+/*Note by xracekm00: Added isLocked which disables deleting while pomodoro timer is runing */
+/*Note by xracekm00: Added inline delete confirmation */
 
 import "../css/CategorySelectionList.css";
 import type { Category } from "../models/categoryModel";
@@ -66,6 +67,8 @@ function CategoryItemDetail({
 }) {
   // Local state isolates the typing so the global list doesn't re-render
   const [localName, setLocalName] = useState(category.name);
+  // State representing if the user is being asked to confirm deleting
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const baseColor = category.colorHex || "#475569";
   const textColor = isSelected ? getContrastColor(baseColor) : "#f8fafc";
@@ -84,7 +87,6 @@ function CategoryItemDetail({
         type="text"
         className="category-name-input"
         value={localName}
-        readOnly={isLocked}
         onChange={(e) => setLocalName(e.target.value)}
         onBlur={() => {
           if (localName !== category.name && localName.trim() !== "") {
@@ -100,11 +102,7 @@ function CategoryItemDetail({
       />
       <div className="category-actions-container">
         <label
-          className={
-            isLocked
-              ? "category-color-picker category-control-locked"
-              : "category-color-picker"
-          }
+          className="category-color-picker"
           style={{
             color: textColor,
           }}
@@ -114,29 +112,57 @@ function CategoryItemDetail({
           <input
             type="color"
             value={baseColor}
-            disabled={isLocked}
             onChange={(e) =>
               onUpdateCategory(category.id, { colorHex: e.target.value })
             }
           />
         </label>
-        <button
-          className="category-delete-button"
-          disabled={isLocked}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDeleteCategory(category.id);
-          }}
-          title="Delete category"
-        >
-          <img
-            src={trashIcon}
-            alt="Delete"
-            style={{
-              filter: textColor === "#000000" ? "brightness(0)" : "none",
+        {!isConfirmingDelete && (
+          <button
+            className="category-delete-button"
+            disabled={isLocked}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsConfirmingDelete(true);
             }}
-          />
-        </button>
+            title="Delete category"
+          >
+            <img
+              src={trashIcon}
+              alt="Delete"
+              style={{
+                filter: textColor === "#000000" ? "brightness(0)" : "none",
+              }}
+            />
+          </button>
+        )}
+
+        {isConfirmingDelete && (
+          <div className="category-delete-confirm">
+            <span>Delete?</span>
+            <button
+              className="category-confirm-button"
+              title="Delete category and all its studied time"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsConfirmingDelete(false);
+                onDeleteCategory(category.id);
+              }}
+            >
+              ✓
+            </button>
+            <button
+              className="category-confirm-button"
+              title="Keep category"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsConfirmingDelete(false);
+              }}
+            >
+              ✗
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

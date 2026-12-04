@@ -35,6 +35,7 @@ export default function PomodoroPage() {
           focusTime={vm.focusText}
           breakTime={vm.breakText}
           isPaused={vm.isPaused}
+          progress={vm.progress}
           onPause={vm.togglePause}
           onBreak={vm.startBreak}
           onContinue={vm.finishBreak}

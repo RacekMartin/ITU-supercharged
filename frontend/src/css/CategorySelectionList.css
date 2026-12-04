@@ -132,13 +132,30 @@
   opacity: 1;
 }
 
-.category-delete-button:disabled,
-.category-color-picker.category-control-locked {
+.category-delete-button:disabled {
   opacity: 0.3;
   background-color: transparent;
   cursor: not-allowed;
 }
 
-.category-name-input:read-only {
-  cursor: default;
+.category-delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.category-confirm-button {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 0.1rem 0.3rem;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.category-confirm-button:hover {
+  background-color: rgba(255, 255, 255, 0.15);
 }
