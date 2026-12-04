@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import type { Category } from "../models/categoryModel";
 import categoryApi from "../services/categoryApi";
-
-export type Phase = "idle" | "break" | "focus";
+import type {
+  Phase,
+  PomodoroSession,
+  PomodoroSettings,
+} from "../models/pomodoroModel";
+import pomodoroStorage from "../services/pomodoroStorage";
 
 // Default study and break session lengths
 const DEFAULT_FOCUS_SEC = 50 * 60;
@@ -84,21 +88,64 @@ function lastStudiedAtMs(category: Category): number {
   return msFormat;
 }
 
+function createDefaultSession(): PomodoroSession {
+  return {
+    phase: "idle",
+    endTime: null,
+    remainingSec: DEFAULT_FOCUS_SEC,
+    isPaused: false,
+    lastSessionSec: 0,
+    selectedCategoryId: null,
+  };
+}
+
+function createDefaultSettings(): PomodoroSettings {
+  return {
+    focusDurationSec: DEFAULT_FOCUS_SEC,
+    breakDurationSec: DEFAULT_BREAK_SEC,
+  };
+}
+
+function getRemainingSec(session: PomodoroSession): number {
+  // When state of timer is idle or paused, remaining time saved in
+  // session is still correct
+  if (session.endTime === null) {
+    return session.remainingSec;
+  }
+
+  // When timer was running, calculate the time again
+  return secondsLeftUntil(session.endTime);
+}
+
 export function usePomodoroViewModel(userId: string) {
+  // Saved session and settings are loaded from localStorage once
+  const [savedSession] = useState<PomodoroSession>(
+    () => pomodoroStorage.loadSession(userId) ?? createDefaultSession(),
+  );
+  const [savedSettings] = useState<PomodoroSettings>(
+    () => pomodoroStorage.loadSettings(userId) ?? createDefaultSettings(),
+  );
+
   // View will be re-rendered when change of these values occures
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>(savedSession.phase);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
-    null,
+    savedSession.selectedCategoryId,
   );
-  const [focusDurationSec, setFocusDurationSec] =
-    useState<number>(DEFAULT_FOCUS_SEC);
-  const [breakDurationSec, setBreakDurationSec] =
-    useState<number>(DEFAULT_BREAK_SEC);
-  const [endTime, setEndTime] = useState<number | null>(null);
-  const [remainingSec, setRemainingSec] = useState<number>(DEFAULT_FOCUS_SEC);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [lastSessionSec, setLastSessionSec] = useState<number>(0);
+  const [focusDurationSec, setFocusDurationSec] = useState<number>(
+    savedSettings.focusDurationSec,
+  );
+  const [breakDurationSec, setBreakDurationSec] = useState<number>(
+    savedSettings.breakDurationSec,
+  );
+  const [endTime, setEndTime] = useState<number | null>(savedSession.endTime);
+  const [remainingSec, setRemainingSec] = useState<number>(
+    getRemainingSec(savedSession),
+  );
+  const [isPaused, setIsPaused] = useState<boolean>(savedSession.isPaused);
+  const [lastSessionSec, setLastSessionSec] = useState<number>(
+    savedSession.lastSessionSec,
+  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchText, setSearchText] = useState<string>("");
@@ -160,6 +207,40 @@ export function usePomodoroViewModel(userId: string) {
     return () => clearTimeout(timeoutId);
   }, [errorMessage]);
 
+  // Saves the pomodoro session to local storage
+  useEffect(() => {
+    if (userId === "") {
+      return;
+    }
+
+    const session: PomodoroSession = {
+      phase: phase,
+      endTime: endTime,
+      remainingSec: remainingSec,
+      isPaused: isPaused,
+      lastSessionSec: lastSessionSec,
+      selectedCategoryId: selectedCategoryId,
+    };
+    pomodoroStorage.saveSession(userId, session);
+  }, [
+    userId,
+    phase,
+    endTime,
+    remainingSec,
+    isPaused,
+    lastSessionSec,
+    selectedCategoryId,
+  ]);
+
+  // Saves phase length preferences when user changes them
+  useEffect(() => {
+    const settings: PomodoroSettings = {
+      focusDurationSec: focusDurationSec,
+      breakDurationSec: breakDurationSec,
+    };
+    pomodoroStorage.saveSettings(userId, settings);
+  }, [focusDurationSec, breakDurationSec]);
+
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
   );
@@ -181,6 +262,16 @@ export function usePomodoroViewModel(userId: string) {
 
   const lastSessionText =
     "+" + String(Math.round(lastSessionSec / 60)) + " min";
+
+  // Represents what percentage of the currently active phase is done
+  // Used by the pomodoro timer outline circle
+  let progress = 1;
+  
+  if (phase === "focus") {
+    progress = remainingSec / focusDurationSec;
+  } else if (phase === "break") {
+    progress = remainingSec / breakDurationSec;
+  }
 
   const focusMinutes = focusDurationSec / 60;
   const breakMinutes = breakDurationSec / 60;
