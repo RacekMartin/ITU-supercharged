@@ -14,12 +14,15 @@ import todoIconThin from "../assets/todo-icon-thin.svg";
 import pomodoroIconThin from "../assets/pomodoro-icon-tomato-thin.svg";
 import calendarIconThin from "../assets/calendar-icon-days-thin.svg";
 // other
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 // TODO: update link paths later when these pages are actually implemented
 
 const useThinIcons = true; // set this to easily change which version of current icons is used
 
 export default function Navigation() {
+  const getNavItemClass = ({ isActive }: { isActive: boolean }) =>
+    `nav-item${isActive ? " active" : ""}`;
+
   return (
     <div className="nav-wrapper">
       <div className="nav-logo-section">
@@ -31,22 +34,22 @@ export default function Navigation() {
       </div>
       <hr className="breaking-line" />
       <nav>
-        <Link className="nav-item" to="/notes">
+        <NavLink className={getNavItemClass} to="/notes">
           <img src={useThinIcons ? notesIconThin : notesIcon} alt="" />
           <span className="nav-link">Notes</span>
-        </Link>
-        <Link className="nav-item" to="/pomodoro">
+        </NavLink>
+        <NavLink className={getNavItemClass} to="/pomodoro">
           <img src={useThinIcons ? pomodoroIconThin : pomodoroIcon} alt="" />
           <span className="nav-link">Pomodoro</span>
-        </Link>
-        <Link className="nav-item" to="/task">
+        </NavLink>
+        <NavLink className={getNavItemClass} to="/task">
           <img src={useThinIcons ? todoIconThin : todoIcon} alt="" />
           <span className="nav-link">To-do List</span>
-        </Link>
-        <Link className="nav-item" to="/calendar">
+        </NavLink>
+        <NavLink className={getNavItemClass} to="/calendar">
           <img src={useThinIcons ? calendarIconThin : calendarIcon} alt="" />
           <span className="nav-link">Calendar</span>
-        </Link>
+        </NavLink>
       </nav>
     </div>
   );

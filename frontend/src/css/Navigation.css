@@ -3,7 +3,8 @@
 /* entire nav element and nav layout */
 
 .nav-wrapper {
-  width: clamp(5rem, 5%, 8rem);
+  width: 5rem;
+  flex-shrink: 0;
   height: 100vh;
   background-color: var(--secondary-bg-color);
   transition: var(--default-transition-time);
@@ -11,6 +12,8 @@
   border-bottom-right-radius: 20px;
   border: 3px solid var(--accent-color);
   box-shadow: 10px 0px 20px var(--accent-color);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 nav {
@@ -19,6 +22,7 @@ nav {
   flex-direction: column;
   align-items: flex-start;
   padding: 2rem 0.5rem;
+  gap: 0.5rem;
 }
 
 /* logo section */
@@ -38,8 +42,8 @@ nav {
 }
 
 .nav-logo-section img {
-  width: 5rem;
-  height: 5rem;
+  width: 4rem;
+  height: 4rem;
 }
 
 /* breaking line */
@@ -55,9 +59,14 @@ nav {
 /* nav items */
 
 .nav-item {
-  padding: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem;
+  border: 1px solid var(--outline-decoration-color);
+  border-radius: 8px;
+  background-color: var(--bg-decoration-color);
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.5rem;
   transition: var(--default-transition-time);
@@ -67,6 +76,7 @@ nav {
 .nav-item img {
   width: 2.5rem;
   height: 2.5rem;
+  flex-shrink: 0;
 }
 
 .nav-item .nav-link {
@@ -74,6 +84,13 @@ nav {
   text-decoration: none;
   transition: var(--default-transition-time);
   text-wrap: nowrap;
+}
+
+.nav-item.active {
+  background-color: var(--bg-decoration-color);
+  outline: 4px solid var(--outline-decoration-color);
+  box-shadow: 0 0 10px rgba(158, 41, 30, 0.5);
+  transform: scale(1.03);
 }
 
 /* Nav hover behaviour */
