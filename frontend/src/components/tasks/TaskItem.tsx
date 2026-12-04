@@ -40,14 +40,19 @@ export function TaskItem({
 
   return (
     <li className="todo-item task-card" onClick={() => onTaskSelect(task.id)}>
-      <input
-        type="checkbox"
-        checked={task.isCompleted}
-        onChange={(e) =>
-          onUpdateTask(task.id, { isCompleted: e.target.checked })
-        }
+      <label
+        className="task-checkbox-wrapper"
         onClick={(e) => e.stopPropagation()}
-      />
+      >
+        <input
+          type="checkbox"
+          className="task-checkbox"
+          checked={task.isCompleted}
+          onChange={(e) =>
+            onUpdateTask(task.id, { isCompleted: e.target.checked })
+          }
+        />
+      </label>
       <span className={task.isCompleted ? "completed" : ""}>{task.name}</span>
 
       {task.category && (
