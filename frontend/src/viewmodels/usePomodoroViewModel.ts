@@ -8,19 +8,26 @@ import type {
   PomodoroSession,
   PomodoroSettings,
 } from "../models/pomodoroModel";
+import {
+  FOCUS_OPTIONS,
+  BREAK_OPTIONS,
+  isValidFocusMinutes,
+  isValidBreakMinutes,
+  calculateEndTime,
+  secondsLeftUntil,
+  createDefaultSession,
+  createDefaultSettings,
+  getRemainingSec,
+  getProgress,
+  getStudiedSec,
+} from "../models/pomodoroModel";
 import pomodoroStorage from "../services/pomodoroStorage";
 
 // Default values for newly created category object
 const NEW_CATEGORY_NAME = "New Category";
 const NEW_CATEGORY_COLOR = "#475569";
-// Default study and break session lengths
-const DEFAULT_FOCUS_SEC = 50 * 60;
-const DEFAULT_BREAK_SEC = 10 * 60;
 // Clock time measurement interval
 const TICK_MS = 250;
-// Study and break session time options in minutes
-const FOCUS_OPTIONS = createMinuteOptions(5, 120, 5);
-const BREAK_OPTIONS = createMinuteOptions(5, 30, 5);
 // Number of categories shown in stats chart
 const STATS_LIMIT = 5;
 // How long an error message stays visible
@@ -36,18 +43,6 @@ export interface TimeStat {
   percent: number;
   label: string;
   durationText: string;
-}
-
-function createMinuteOptions(
-  start: number,
-  end: number,
-  step: number,
-): number[] {
-  const options: number[] = [];
-  for (let min = start; min <= end; min += step) {
-    options.push(min);
-  }
-  return options;
 }
 
 // Formats time within stats bar
@@ -70,16 +65,6 @@ export function formatClock(totalSec: number): string {
   return minutesStr + ":" + secondsStr;
 }
 
-// Calculates how many seconds are left until the time parameter is reached
-function secondsLeftUntil(endTime: number): number {
-  if (endTime <= Date.now()) {
-    return 0;
-  }
-
-  const msLeft = endTime - Date.now();
-  return Math.ceil(msLeft / 1000);
-}
-
 function lastStudiedAtMs(category: Category): number {
   if (category.lastStudiedAt === null) {
     return 0;
@@ -91,36 +76,7 @@ function lastStudiedAtMs(category: Category): number {
   return msFormat;
 }
 
-function createDefaultSession(): PomodoroSession {
-  return {
-    phase: "idle",
-    endTime: null,
-    remainingSec: DEFAULT_FOCUS_SEC,
-    isPaused: false,
-    lastSessionSec: 0,
-    selectedCategoryId: null,
-  };
-}
-
-function createDefaultSettings(): PomodoroSettings {
-  return {
-    focusDurationSec: DEFAULT_FOCUS_SEC,
-    breakDurationSec: DEFAULT_BREAK_SEC,
-  };
-}
-
-function getRemainingSec(session: PomodoroSession): number {
-  // When state of timer is idle or paused, remaining time saved in
-  // session is still correct
-  if (session.endTime === null) {
-    return session.remainingSec;
-  }
-
-  // When timer was running, calculate the time again
-  return secondsLeftUntil(session.endTime);
-}
-
-export function usePomodoroViewModel(userId: string){
+export function usePomodoroViewModel(userId: string) {
   // Saved session and settings are loaded from localStorage once
   const [savedSession] = useState<PomodoroSession>(
     () => pomodoroStorage.loadSession(userId) ?? createDefaultSession(),
@@ -237,12 +193,16 @@ export function usePomodoroViewModel(userId: string){
 
   // Saves phase length preferences when user changes them
   useEffect(() => {
+    if (userId === "") {
+      return;
+    }
+
     const settings: PomodoroSettings = {
       focusDurationSec: focusDurationSec,
       breakDurationSec: breakDurationSec,
     };
     pomodoroStorage.saveSettings(userId, settings);
-  }, [focusDurationSec, breakDurationSec]);
+  }, [userId, focusDurationSec, breakDurationSec]);
 
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
@@ -266,15 +226,12 @@ export function usePomodoroViewModel(userId: string){
   const lastSessionText =
     "+" + String(Math.round(lastSessionSec / 60)) + " min";
 
-  // Represents remainingSec in currently active phase as a percentage
-  // Used by the pomodoro timer outline circle
-  let progress = 1;
-  
-  if (phase === "focus") {
-    progress = remainingSec / focusDurationSec;
-  } else if (phase === "break") {
-    progress = remainingSec / breakDurationSec;
-  }
+  const progress = getProgress(
+    phase,
+    remainingSec,
+    focusDurationSec,
+    breakDurationSec,
+  );
 
   const focusMinutes = focusDurationSec / 60;
   const breakMinutes = breakDurationSec / 60;
@@ -317,7 +274,7 @@ export function usePomodoroViewModel(userId: string){
     setPhase("focus");
     setIsPaused(false);
     setRemainingSec(focusDurationSec);
-    setEndTime(Date.now() + focusDurationSec * 1000);
+    setEndTime(calculateEndTime(focusDurationSec));
   }
 
   function togglePause() {
@@ -326,7 +283,7 @@ export function usePomodoroViewModel(userId: string){
     }
 
     if (isPaused) {
-      setEndTime(Date.now() + remainingSec * 1000);
+      setEndTime(calculateEndTime(remainingSec));
       setIsPaused(false);
     } else {
       // endTime is never null in this branch but TS requires check
@@ -341,13 +298,13 @@ export function usePomodoroViewModel(userId: string){
   }
 
   function startBreak() {
-    const studiedSec = focusDurationSec - remainingSec;
+    const studiedSec = getStudiedSec(focusDurationSec, remainingSec);
     setLastSessionSec(studiedSec);
 
     setPhase("break");
     setIsPaused(false);
     setRemainingSec(breakDurationSec);
-    setEndTime(Date.now() + breakDurationSec * 1000);
+    setEndTime(calculateEndTime(breakDurationSec));
   }
 
   function finishBreak() {
@@ -362,7 +319,7 @@ export function usePomodoroViewModel(userId: string){
     const minutes = Number(value);
 
     // Make sure user passed valid time value
-    if (!FOCUS_OPTIONS.includes(minutes)) {
+    if (!isValidFocusMinutes(minutes)) {
       return;
     }
     setFocusDurationSec(minutes * 60);
@@ -372,7 +329,7 @@ export function usePomodoroViewModel(userId: string){
     const minutes = Number(value);
 
     // Make sure user passed valid time value
-    if (!BREAK_OPTIONS.includes(minutes)) {
+    if (!isValidBreakMinutes(minutes)) {
       return;
     }
     setBreakDurationSec(minutes * 60);
@@ -417,7 +374,7 @@ export function usePomodoroViewModel(userId: string){
     if (existingNewCategory !== undefined) {
       return;
     }
-    
+
     try {
       const newCat = await categoryApi.createCategory(
         NEW_CATEGORY_NAME,
@@ -493,6 +450,6 @@ export function usePomodoroViewModel(userId: string){
     createCategory,
     updateCategory,
     deleteCategory,
-    progress
+    progress,
   };
 }
