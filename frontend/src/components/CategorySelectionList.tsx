@@ -1,5 +1,5 @@
 /*Author: Adam Ivan, xivanad00 */
-/*Note by xracekm00: I added isLocked which is required in pomodoro page*/
+/*Note by xracekm00: I added isLocked which disables deleting while pomodoro timer is runing*/
 
 import "../css/CategorySelectionList.css";
 import type { Category } from "../models/categoryModel";
@@ -84,7 +84,6 @@ function CategoryItemDetail({
         type="text"
         className="category-name-input"
         value={localName}
-        readOnly={isLocked}
         onChange={(e) => setLocalName(e.target.value)}
         onBlur={() => {
           if (localName !== category.name && localName.trim() !== "") {
@@ -100,11 +99,7 @@ function CategoryItemDetail({
       />
       <div className="category-actions-container">
         <label
-          className={
-            isLocked
-              ? "category-color-picker category-control-locked"
-              : "category-color-picker"
-          }
+          className="category-color-picker"
           style={{
             color: textColor,
           }}
@@ -114,7 +109,6 @@ function CategoryItemDetail({
           <input
             type="color"
             value={baseColor}
-            disabled={isLocked}
             onChange={(e) =>
               onUpdateCategory(category.id, { colorHex: e.target.value })
             }

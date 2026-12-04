@@ -130,13 +130,8 @@
   opacity: 1;
 }
 
-.category-delete-button:disabled,
-.category-color-picker.category-control-locked {
+.category-delete-button:disabled {
   opacity: 0.3;
   background-color: transparent;
   cursor: not-allowed;
-}
-
-.category-name-input:read-only {
-  cursor: default;
 }

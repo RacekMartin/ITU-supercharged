@@ -10,6 +10,9 @@ import type {
 } from "../models/pomodoroModel";
 import pomodoroStorage from "../services/pomodoroStorage";
 
+// Default values for newly created category object
+const NEW_CATEGORY_NAME = "New Category";
+const NEW_CATEGORY_COLOR = "#475569";
 // Default study and break session lengths
 const DEFAULT_FOCUS_SEC = 50 * 60;
 const DEFAULT_BREAK_SEC = 10 * 60;
@@ -117,7 +120,7 @@ function getRemainingSec(session: PomodoroSession): number {
   return secondsLeftUntil(session.endTime);
 }
 
-export function usePomodoroViewModel(userId: string) {
+export function usePomodoroViewModel(userId: string){
   // Saved session and settings are loaded from localStorage once
   const [savedSession] = useState<PomodoroSession>(
     () => pomodoroStorage.loadSession(userId) ?? createDefaultSession(),
@@ -404,10 +407,21 @@ export function usePomodoroViewModel(userId: string) {
   }
 
   async function createCategory() {
+    // Prevent creating multiple unused new categories
+    const existingNewCategory = categories.find(
+      (category) =>
+        category.name === NEW_CATEGORY_NAME &&
+        category.colorHex === NEW_CATEGORY_COLOR,
+    );
+
+    if (existingNewCategory !== undefined) {
+      return;
+    }
+    
     try {
       const newCat = await categoryApi.createCategory(
-        "New category",
-        "#164346",
+        NEW_CATEGORY_NAME,
+        NEW_CATEGORY_COLOR,
         userId,
       );
       setCategories((previous) => [newCat, ...previous]);

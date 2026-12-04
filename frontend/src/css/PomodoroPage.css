@@ -295,6 +295,10 @@
   border: 1px solid var(--main-bg-color);
 }
 
+.stats-empty {
+  opacity: 0.7;
+}
+
 /************************ Category Picking ***********************/
 
 .category-search {
