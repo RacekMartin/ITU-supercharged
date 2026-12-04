@@ -44,22 +44,29 @@ export function TaskDetail({
     );
   }
 
-  const formatForInput = (date: Date | null) => {
+  const formatForDateInput = (date: Date | null) => {
     if (!date) return "";
     const offset = date.getTimezoneOffset() * 60000;
-    return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+    return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+  };
+
+  const parseDateInput = (value: string): Date | null => {
+    if (!value) return null;
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day, 12, 0, 0, 0);
   };
 
   return (
     <section className="task-detail-column task-detail-content">
       <div className="task-detail-top-bar">
         <input
-          type="datetime-local"
+          type="date"
           className="task-detail-date-input"
-          value={formatForInput(selectedTask.deadline)}
+          value={formatForDateInput(selectedTask.deadline)}
           onChange={(e) => {
-            const newDate = e.target.value ? new Date(e.target.value) : null;
-            onUpdateTask(selectedTask.id, { deadline: newDate });
+            onUpdateTask(selectedTask.id, {
+              deadline: parseDateInput(e.target.value),
+            });
           }}
         />
         <button
