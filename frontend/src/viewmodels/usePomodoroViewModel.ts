@@ -263,7 +263,7 @@ export function usePomodoroViewModel(userId: string) {
   const lastSessionText =
     "+" + String(Math.round(lastSessionSec / 60)) + " min";
 
-  // Represents what percentage of the currently active phase is done
+  // Represents remainingSec in currently active phase as a percentage
   // Used by the pomodoro timer outline circle
   let progress = 1;
   
@@ -479,5 +479,6 @@ export function usePomodoroViewModel(userId: string) {
     createCategory,
     updateCategory,
     deleteCategory,
+    progress
   };
 }

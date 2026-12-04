@@ -20,7 +20,7 @@
 .timer-circle {
   width: 350px;
   aspect-ratio: 1;
-  border: 8px solid var(--main-font-color);
+  position: relative;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -30,12 +30,28 @@
   transition: var(--default-transition-time);
 }
 
-.timer-focus {
-  border-color: var(--outline-decoration-color);
+.timer-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
 }
 
-.timer-break {
-  border-color: var(--success-decoration-color);
+.timer-ring-progress {
+  fill: none;
+  stroke: var(--main-font-color);
+  stroke-width: 2.5;
+  transition: var(--default-transition-time);
+}
+
+.timer-focus .timer-ring-progress {
+  stroke: var(--outline-decoration-color);
+}
+
+.timer-break .timer-ring-progress {
+  stroke: var(--success-decoration-color);
 }
 
 /************ Timer label and displayed time ************/
