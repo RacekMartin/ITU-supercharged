@@ -1,8 +1,5 @@
 // Martin Raček, xracekm00
 
-// Pomodoro timer data types and rules of its functioning.
-// Independent of GUI - can be used without React or any view.
-
 export type Phase = "idle" | "break" | "focus";
 
 // Current state of the pomodoro timer
