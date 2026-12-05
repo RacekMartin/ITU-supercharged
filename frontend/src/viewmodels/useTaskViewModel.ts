@@ -1,12 +1,72 @@
 // author: Adam Ivan [xivanad00]
 
 import { useState, useEffect, useMemo } from "react";
-import type { Task } from "../models/taskModel.ts";
-import type { Category } from "../models/categoryModel.ts";
+import {
+  type Task,
+  type DeadlineBucket,
+  createDefaultTask,
+  isBlankTask,
+  isValidTaskName,
+  getDeadlineBucket,
+  compareByDeadline,
+} from "../models/taskModel.ts";
+import {
+  type Category,
+  DEFAULT_CATEGORY_NAME,
+  DEFAULT_CATEGORY_COLOR,
+  isDefaultCategory,
+} from "../models/categoryModel.ts";
 import type { TaskViewData } from "../models/taskViewDataModel.ts";
 import taskApi from "../services/taskApi";
 import categoryApi from "../services/categoryApi";
 import type { TaskSubsection } from "../types/taskTypes.ts";
+
+type SubsectionLayout = {
+  id: string;
+  title: string;
+  buckets: DeadlineBucket[];
+};
+
+// Presentation config: which deadline buckets each section shows and how they're titled
+const SECTION_LAYOUT: Record<string, SubsectionLayout[]> = {
+  All: [
+    { id: "overdue", title: "Overdue", buckets: ["overdue"] },
+    { id: "today", title: "Today", buckets: ["today"] },
+    {
+      id: "next-7-days",
+      title: "Next 7 Days",
+      buckets: ["tomorrow", "next7Days"],
+    },
+    { id: "later", title: "Later", buckets: ["later"] },
+    { id: "no-date", title: "No Date", buckets: ["noDate"] },
+  ],
+  Today: [
+    { id: "overdue", title: "Overdue", buckets: ["overdue"] },
+    { id: "today", title: "Today", buckets: ["today"] },
+  ],
+  Tomorrow: [],
+  "Next 7 Days": [
+    { id: "overdue", title: "Overdue", buckets: ["overdue"] },
+    { id: "today", title: "Today", buckets: ["today"] },
+    { id: "tomorrow", title: "Tomorrow", buckets: ["tomorrow"] },
+    { id: "later", title: "Later", buckets: ["next7Days", "later"] },
+  ],
+};
+
+// Builds the view representation of a task (display flags + joined category)
+function toTaskViewData(
+  task: Task,
+  categories: Category[],
+  now: Date = new Date(),
+): TaskViewData {
+  return {
+    ...task,
+    // Display rule: completed tasks are never highlighted as overdue
+    isOverdue:
+      !task.isCompleted && getDeadlineBucket(task.deadline, now) === "overdue",
+    category: categories.find((c) => c.id === task.categoryId) || null,
+  };
+}
 
 export function useTaskViewModel(userId: string) {
   const [tasks, setTasks] = useState<TaskViewData[]>([]);
@@ -32,6 +92,7 @@ export function useTaskViewModel(userId: string) {
   }, [userId]);
 
   // Fetch tasks dynamically based on all active filters
+  // (also refetches when categories change so category tags stay up to date)
   useEffect(() => {
     if (!userId) return;
 
@@ -42,19 +103,8 @@ export function useTaskViewModel(userId: string) {
         isImportant: isImportantFilter,
       })
       .then((loadedTasks) => {
-        const todayTime = new Date().setHours(0, 0, 0, 0);
-        const mappedTasks = loadedTasks.map((t: Task) => {
-          const deadline = t.deadline ? new Date(t.deadline) : null;
-          return {
-            ...t,
-            deadline,
-            isOverdue: deadline
-              ? deadline.getTime() < todayTime && !t.isCompleted
-              : false,
-            category: categories.find((c) => c.id === t.categoryId) || null,
-          };
-        });
-        setTasks(mappedTasks);
+        const now = new Date();
+        setTasks(loadedTasks.map((t) => toTaskViewData(t, categories, now)));
       })
       .catch(console.error);
   }, [
@@ -92,10 +142,10 @@ export function useTaskViewModel(userId: string) {
 
     const updates: Partial<Task> = {};
 
-    if (draftTaskName !== task.name && draftTaskName.trim() !== "") {
-      updates.name = draftTaskName;
-    } else if (draftTaskName.trim() === "") {
+    if (!isValidTaskName(draftTaskName)) {
       setDraftTaskName(task.name); // Revert to original if left blank
+    } else if (draftTaskName !== task.name) {
+      updates.name = draftTaskName;
     }
 
     if (draftTaskDesc !== (task.description || "")) {
@@ -108,43 +158,17 @@ export function useTaskViewModel(userId: string) {
   };
 
   const createTask = async () => {
-    const defaultName = "New Task";
-
-    const existingEmptyTask = tasks.find(
-      (t) =>
-        t.name === defaultName &&
-        !t.description &&
-        !t.deadline &&
-        !t.isCompleted,
-    );
-
-    if (existingEmptyTask) {
-      selectTask(existingEmptyTask.id);
+    // Reuse an untouched new task instead of creating another one
+    const existingBlankTask = tasks.find(isBlankTask);
+    if (existingBlankTask) {
+      selectTask(existingBlankTask.id);
       return;
     }
 
-    const newTaskPayload = {
-      name: defaultName,
-      description: null,
-      isImportant: false,
-      isCompleted: false,
-      deadline: null,
-      userId: userId,
-      categoryId: null,
-    };
-
     try {
-      const createdTask = await taskApi.createTask(newTaskPayload);
+      const createdTask = await taskApi.createTask(createDefaultTask(userId));
 
-      const newTaskViewData = {
-        ...createdTask,
-        deadline: createdTask.deadline ? new Date(createdTask.deadline) : null,
-        isOverdue: false,
-        category:
-          categories.find((c) => c.id === createdTask.categoryId) || null,
-      };
-
-      setTasks((prev) => [...prev, newTaskViewData]);
+      setTasks((prev) => [...prev, toTaskViewData(createdTask, categories)]);
       setSelectedTaskId(createdTask.id);
 
       // Manually override the draft states to clear out the previous task's text
@@ -159,33 +183,13 @@ export function useTaskViewModel(userId: string) {
     try {
       await taskApi.updateTask(id, updates);
 
-      const todayTime = new Date().setHours(0, 0, 0, 0);
-
+      const now = new Date();
       setTasks((prev) =>
-        prev.map((t) => {
-          if (t.id === id) {
-            const updatedCategoryId =
-              updates.categoryId !== undefined
-                ? updates.categoryId
-                : t.categoryId;
-            const updatedDeadline =
-              updates.deadline !== undefined ? updates.deadline : t.deadline;
-            const updatedIsCompleted =
-              updates.isCompleted !== undefined
-                ? updates.isCompleted
-                : t.isCompleted;
-            return {
-              ...t,
-              ...updates,
-              isOverdue: updatedDeadline
-                ? updatedDeadline.getTime() < todayTime && !updatedIsCompleted
-                : false,
-              category:
-                categories.find((c) => c.id === updatedCategoryId) || null,
-            };
-          }
-          return t;
-        }),
+        prev.map((t) =>
+          t.id === id
+            ? toTaskViewData({ ...t, ...updates }, categories, now)
+            : t,
+        ),
       );
     } catch (error) {
       console.error("Failed to update task", error);
@@ -204,111 +208,41 @@ export function useTaskViewModel(userId: string) {
   };
 
   const taskSubsections = useMemo<TaskSubsection[]>(() => {
-    if (activeSection === "Tomorrow") {
-      return [];
-    }
+    const layout = SECTION_LAYOUT[activeSection] ?? [];
+    if (layout.length === 0) return [];
 
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-
-    const tomorrowStart = new Date(todayStart);
-    tomorrowStart.setDate(todayStart.getDate() + 1);
-
-    const dayAfterTomorrowStart = new Date(todayStart);
-    dayAfterTomorrowStart.setDate(todayStart.getDate() + 2);
-
-    const next7DaysEnd = new Date(todayStart);
-    next7DaysEnd.setDate(todayStart.getDate() + 8);
-
-    const overdue: TaskViewData[] = [];
-    const today: TaskViewData[] = [];
-    const tomorrow: TaskViewData[] = [];
-    const next7Days: TaskViewData[] = [];
-    const later: TaskViewData[] = [];
-    const noDate: TaskViewData[] = [];
+    const now = new Date();
+    const tasksByBucket = new Map<DeadlineBucket, TaskViewData[]>();
 
     for (const task of tasks) {
-      if (!task.deadline) {
-        noDate.push(task);
-        continue;
-      }
-
-      const deadlineTime = task.deadline.getTime();
-
-      if (deadlineTime < todayStart.getTime()) {
-        overdue.push(task);
-      } else if (deadlineTime < tomorrowStart.getTime()) {
-        today.push(task);
-      } else if (activeSection === "Next 7 Days") {
-        if (deadlineTime < dayAfterTomorrowStart.getTime()) {
-          tomorrow.push(task);
-        } else {
-          later.push(task);
-        }
-      } else if (activeSection === "All") {
-        if (deadlineTime < next7DaysEnd.getTime()) {
-          next7Days.push(task);
-        } else {
-          later.push(task);
-        }
+      const bucket = getDeadlineBucket(task.deadline, now);
+      const bucketTasks = tasksByBucket.get(bucket);
+      if (bucketTasks) {
+        bucketTasks.push(task);
+      } else {
+        tasksByBucket.set(bucket, [task]);
       }
     }
 
-    let grouped: TaskSubsection[];
-
-    if (activeSection === "Today") {
-      grouped = [
-        { id: "overdue", title: "Overdue", tasks: overdue },
-        { id: "today", title: "Today", tasks: today },
-      ];
-    } else if (activeSection === "Next 7 Days") {
-      grouped = [
-        { id: "overdue", title: "Overdue", tasks: overdue },
-        { id: "today", title: "Today", tasks: today },
-        { id: "tomorrow", title: "Tomorrow", tasks: tomorrow },
-        { id: "later", title: "Later", tasks: later },
-      ];
-    } else {
-      grouped = [
-        { id: "overdue", title: "Overdue", tasks: overdue },
-        { id: "today", title: "Today", tasks: today },
-        { id: "next-7-days", title: "Next 7 Days", tasks: next7Days },
-        { id: "later", title: "Later", tasks: later },
-        { id: "no-date", title: "No Date", tasks: noDate },
-      ];
-    }
-
-    const sortByDeadline = (a: TaskViewData, b: TaskViewData) => {
-      if (!a.deadline && !b.deadline) return 0;
-      if (!a.deadline) return 1;
-      if (!b.deadline) return -1;
-      return a.deadline.getTime() - b.deadline.getTime();
-    };
-
-    return grouped
-      .filter((subsection) => subsection.tasks.length > 0)
-      .map((subsection) => ({
-        ...subsection,
-        tasks: [...subsection.tasks].sort(sortByDeadline),
-      }));
+    return layout
+      .map(({ id, title, buckets }) => ({
+        id,
+        title,
+        tasks: buckets
+          .flatMap((bucket) => tasksByBucket.get(bucket) ?? [])
+          .sort(compareByDeadline),
+      }))
+      .filter((subsection) => subsection.tasks.length > 0);
   }, [tasks, activeSection]);
 
   const createCategory = async () => {
-    const defaultName = "New Category";
-    const defaultColor = "#475569";
-
-    const existingEmptyCategory = categories.find(
-      (c) => c.name === defaultName && c.colorHex === defaultColor,
-    );
-
-    if (existingEmptyCategory) {
-      return; // Prevent creating multiple empty categories
-    }
+    // Prevent creating multiple empty categories
+    if (categories.some(isDefaultCategory)) return;
 
     try {
       const createdCategory = await categoryApi.createCategory(
-        defaultName,
-        defaultColor,
+        DEFAULT_CATEGORY_NAME,
+        DEFAULT_CATEGORY_COLOR,
         userId,
       );
       setCategories((prev) => [createdCategory, ...prev]);

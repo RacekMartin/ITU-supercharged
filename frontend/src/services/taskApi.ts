@@ -1,10 +1,10 @@
 // author: Adam Ivan [xivanad00]
 import { ApiError } from "../errors/errors";
-import type { Task } from "../models/taskModel.ts";
+import type { Task, NewTask } from "../models/taskModel.ts";
+
+export type { NewTask };
 
 const baseUrl = "http://localhost:3000/task";
-
-export type NewTask = Omit<Task, "id">;
 
 export type TaskFilters = {
   section: string;
@@ -12,17 +12,27 @@ export type TaskFilters = {
   isImportant: boolean;
 };
 
+// Wire format: dates arrive from JSON as ISO strings
+type TaskDto = Omit<Task, "deadline"> & { deadline: string | null };
+
 type TasksResponse = {
   data: {
-    tasks: Task[];
+    tasks: TaskDto[];
   };
 };
 
 type TaskResponse = {
   data: {
-    task: Task;
+    task: TaskDto;
   };
 };
+
+function toTask(dto: TaskDto): Task {
+  return {
+    ...dto,
+    deadline: dto.deadline ? new Date(dto.deadline) : null,
+  };
+}
 
 async function getTasks(userId: string, filters: TaskFilters): Promise<Task[]> {
   const params = new URLSearchParams();
@@ -44,7 +54,7 @@ async function getTasks(userId: string, filters: TaskFilters): Promise<Task[]> {
   }
 
   const result = (await response.json()) as TasksResponse;
-  return result.data.tasks;
+  return result.data.tasks.map(toTask);
 }
 
 async function createTask(task: NewTask): Promise<Task> {
@@ -58,13 +68,14 @@ async function createTask(task: NewTask): Promise<Task> {
   }
 
   const result = (await response.json()) as TaskResponse;
-  return result.data.task;
+  return toTask(result.data.task);
 }
 
 async function updateTask(
   taskId: string,
   updates: Partial<Task>,
 ): Promise<void> {
+  // JSON.stringify serializes Date to an ISO string
   const response = await fetch(`${baseUrl}/${encodeURIComponent(taskId)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
