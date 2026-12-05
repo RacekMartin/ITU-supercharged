@@ -5,6 +5,7 @@ import { useTaskViewModel } from "../viewmodels/useTaskViewModel.ts";
 import { Sidebar } from "../components/tasks/Sidebar.tsx";
 import { TaskList } from "../components/tasks/TaskList.tsx";
 import { TaskDetail } from "../components/tasks/TaskDetail.tsx";
+import ErrorPopup from "../components/ErrorPopup";
 
 export function TaskDashboard() {
   const currentUserId = sessionStorage.getItem("userId");
@@ -33,6 +34,7 @@ export function TaskDashboard() {
     createCategory,
     updateCategory,
     deleteCategory,
+    errorMessage,
   } = useTaskViewModel(currentUserId ?? "");
 
   if (!currentUserId) {
@@ -74,6 +76,7 @@ export function TaskDashboard() {
         onUpdateCategory={updateCategory}
         onDeleteCategory={deleteCategory}
       />
+      {errorMessage && <ErrorPopup errorMsg={errorMessage} />}
     </div>
   );
 }

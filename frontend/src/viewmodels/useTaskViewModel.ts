@@ -21,6 +21,9 @@ import taskApi from "../services/taskApi";
 import categoryApi from "../services/categoryApi";
 import type { TaskSubsection } from "../types/taskTypes.ts";
 
+// How long an error message stays visible
+const ERROR_TIME_MS = 3000;
+
 type SubsectionLayout = {
   id: string;
   title: string;
@@ -80,6 +83,7 @@ export function useTaskViewModel(userId: string) {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [draftTaskName, setDraftTaskName] = useState("");
   const [draftTaskDesc, setDraftTaskDesc] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const sections = ["All", "Today", "Tomorrow", "Next 7 Days"];
 
   // Fetch categories once on load
@@ -88,7 +92,7 @@ export function useTaskViewModel(userId: string) {
     categoryApi
       .getCategories(userId)
       .then((loadedCategories) => setCategories(loadedCategories))
-      .catch(console.error);
+      .catch(() => setErrorMessage("Unable to load categories."));
   }, [userId]);
 
   // Fetch tasks dynamically based on all active filters
@@ -106,7 +110,7 @@ export function useTaskViewModel(userId: string) {
         const now = new Date();
         setTasks(loadedTasks.map((t) => toTaskViewData(t, categories, now)));
       })
-      .catch(console.error);
+      .catch(() => setErrorMessage("Unable to load tasks."));
   }, [
     userId,
     activeSection,
@@ -114,6 +118,17 @@ export function useTaskViewModel(userId: string) {
     isImportantFilter,
     categories,
   ]);
+
+  // Hide error message after specified time
+  useEffect(() => {
+    if (errorMessage === null) return;
+
+    const timeoutId = setTimeout(() => {
+      setErrorMessage(null);
+    }, ERROR_TIME_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [errorMessage]);
 
   const toggleCategoryFilter = (categoryId: string) => {
     setSelectedCategoryFilters((prev) =>
@@ -175,6 +190,7 @@ export function useTaskViewModel(userId: string) {
       setDraftTaskName(createdTask.name);
       setDraftTaskDesc(createdTask.description || "");
     } catch (error) {
+      setErrorMessage("Failed to create task");
       console.error("Failed to create task", error);
     }
   };
@@ -192,6 +208,7 @@ export function useTaskViewModel(userId: string) {
         ),
       );
     } catch (error) {
+      setErrorMessage("Failed to update task");
       console.error("Failed to update task", error);
     }
   };
@@ -203,6 +220,7 @@ export function useTaskViewModel(userId: string) {
       setTasks((prev) => prev.filter((t) => t.id !== id));
       if (selectedTaskId === id) setSelectedTaskId(null);
     } catch (error) {
+      setErrorMessage("Failed to delete task");
       console.error("Failed to delete task", error);
     }
   };
@@ -247,6 +265,7 @@ export function useTaskViewModel(userId: string) {
       );
       setCategories((prev) => [createdCategory, ...prev]);
     } catch (error) {
+      setErrorMessage("Failed to create category");
       console.error("Failed to create category", error);
     }
   };
@@ -259,6 +278,7 @@ export function useTaskViewModel(userId: string) {
         prev.map((c) => (c.id === id ? updatedCategory : c)),
       );
     } catch (error) {
+      setErrorMessage("Failed to update category");
       console.error("Failed to update category", error);
     }
   };
@@ -275,6 +295,7 @@ export function useTaskViewModel(userId: string) {
         ),
       );
     } catch (error) {
+      setErrorMessage("Failed to delete category");
       console.error("Failed to delete category", error);
     }
   };
@@ -305,5 +326,6 @@ export function useTaskViewModel(userId: string) {
     createCategory,
     updateCategory,
     deleteCategory,
+    errorMessage,
   };
 }
