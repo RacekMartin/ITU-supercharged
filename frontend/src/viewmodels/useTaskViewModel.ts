@@ -16,7 +16,7 @@ import {
   DEFAULT_CATEGORY_COLOR,
   isDefaultCategory,
 } from "../models/categoryModel.ts";
-import type { TaskViewData } from "../models/taskViewDataModel.ts";
+import type { TaskViewData } from "../types/taskTypes.ts";
 import taskApi from "../services/taskApi";
 import categoryApi from "../services/categoryApi";
 import type { TaskSubsection } from "../types/taskTypes.ts";

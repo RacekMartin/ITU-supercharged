@@ -1,6 +1,6 @@
 // author: Adam Ivan [xivanad00]
 import { useState } from "react";
-import type { TaskViewData } from "../../models/taskViewDataModel";
+import type { TaskViewData } from "../../types/taskTypes.ts";
 import type { Task } from "../../models/taskModel";
 import type { TaskSubsection } from "../../types/taskTypes";
 import { TaskItem } from "./TaskItem.tsx";
