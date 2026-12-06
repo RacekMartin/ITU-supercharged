@@ -136,6 +136,10 @@
   .cal-header > .mp { grid-column: 1; justify-self: start; }
   .cal-nav { grid-column: 2; }
   .mp-trigger { font-size: 1.4rem; }
+  .mp-popover {
+    left: 0;
+    transform: none;
+  }
 }
 
 /* velmi uzky kalendar (< 500 px): ovladanie pod nadpisom */
@@ -143,4 +147,8 @@
   .cal-header { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
   .cal-header > .mp,
   .cal-nav { grid-column: 1; justify-self: center; }
+  .mp-popover {
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }
