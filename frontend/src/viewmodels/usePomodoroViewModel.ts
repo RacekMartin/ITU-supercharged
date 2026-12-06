@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { Category } from "../models/categoryModel";
+import {
+  DEFAULT_CATEGORY_NAME,
+  DEFAULT_CATEGORY_COLOR,
+  isDefaultCategory,
+} from "../models/categoryModel";
 import categoryApi from "../services/categoryApi";
 import type {
   Phase,
@@ -23,9 +28,6 @@ import {
 } from "../models/pomodoroModel";
 import pomodoroStorage from "../services/pomodoroStorage";
 
-// Default values for newly created category object
-const NEW_CATEGORY_NAME = "New Category";
-const NEW_CATEGORY_COLOR = "#475569";
 // Clock time measurement interval
 const TICK_MS = 250;
 // Number of categories shown in stats chart
@@ -359,26 +361,20 @@ export function usePomodoroViewModel(userId: string) {
       );
       replaceCategory(updated);
     } catch {
-      setErrorMessage("Unable to save studied time.");
+      setErrorMessage("Unable to save focus time.");
     }
   }
 
   async function createCategory() {
     // Prevent creating multiple unused new categories
-    const existingNewCategory = categories.find(
-      (category) =>
-        category.name === NEW_CATEGORY_NAME &&
-        category.colorHex === NEW_CATEGORY_COLOR,
-    );
-
-    if (existingNewCategory !== undefined) {
+    if (categories.some(isDefaultCategory)) {
       return;
     }
 
     try {
       const newCat = await categoryApi.createCategory(
-        NEW_CATEGORY_NAME,
-        NEW_CATEGORY_COLOR,
+        DEFAULT_CATEGORY_NAME,
+        DEFAULT_CATEGORY_COLOR,
         userId,
       );
       setCategories((previous) => [newCat, ...previous]);

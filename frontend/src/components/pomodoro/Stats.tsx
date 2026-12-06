@@ -12,7 +12,7 @@ export default function Stats({ stats }: StatsProps) {
       <h3>Time Spent</h3>
       {stats.length === 0 && (
         <p className="stats-empty">
-          No study time yet. Finish a pomodoro to see your stats here.
+          No focus time yet. Finish a pomodoro to see your stats here.
         </p>
       )}
       <div className="stats-list">

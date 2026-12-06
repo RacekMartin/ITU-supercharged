@@ -7,7 +7,7 @@ import type {
 
 // Each user has it's own pomodoro session key within local storage 
 function getPomoSessionKey(userId: string): string {
-  return "pomodoro-session" + userId;
+  return "pomodoro-session-" + userId;
 }
 
 // Each user has it's own settings key within local storage
