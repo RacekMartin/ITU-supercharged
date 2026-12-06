@@ -86,7 +86,7 @@
 .cal-grid--week .cal-cell { overflow-y: auto; }   /* v tyzdni sa zobrazia vsetky eventy dna */
 .cal-cell:hover { border-color: var(--cal-teal); }
 .cal-cell--outside { background: var(--cal-cell-out); }
-.cal-cell--selected { border-color: var(--cal-red); }
+.cal-cell--selected { border-color: var(--cal-red); border-width: 4px;}
 
 .cal-daynum {
   align-self: flex-start;

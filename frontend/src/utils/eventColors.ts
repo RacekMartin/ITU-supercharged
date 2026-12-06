@@ -1,3 +1,4 @@
+// author: Juraj Cechvala [xcechvj00]
 export const EVENT_COLORS = [
   "#174548", // teal (predvolena)
   "#da2019", // cervena
